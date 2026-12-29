@@ -1,0 +1,44 @@
+{
+ "id": "heating",
+ "name": "Heating",
+ "machine": "Heating stations",
+ "place": "Germany",
+ "problem": "Three buildings reported the same thing: no hot water. What is wrong at each one?",
+ "story": [
+  "Each building has its own small heating station. It logs its readings every 10 minutes.",
+  "Send the wrong person and somebody has to come back a second time."
+ ],
+ "find_out": "For each station: what went wrong, when did it start, and who should go?",
+ "source": {
+  "name": "PreDist",
+  "by": "Operational data of enercity Netz GmbH",
+  "url": "https://zenodo.org/records/19496480",
+  "license": "CC BY 4.0"
+ },
+ "real": "Everything was recorded at real stations, and the complaints are real.",
+ "changed": [
+  "Each recording stops at the minute the complaint came in.",
+  "The technicians' notes were taken out."
+ ],
+ "origin": {
+  "line": "Complaints 1, 49 and 67 from [PreDist](https://zenodo.org/records/19496480), a public dataset for spotting heating faults early.",
+  "rows": [
+   [
+    "Made by",
+    "Fraunhofer IEE, a German energy research institute, with repair reports from the network operator enercity."
+   ],
+   [
+    "Found on",
+    "Zenodo, a site where researchers share their data."
+   ],
+   [
+    "Its purpose, in its own words",
+    "“develop (early) fault detection models for district heating substations”"
+   ],
+   [
+    "The question above",
+    "Written for this demo. The three complaints only say “no DHW”, which means no hot water."
+   ]
+  ]
+ }
+}

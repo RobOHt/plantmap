@@ -1,0 +1,25 @@
+{
+ "case": "compressor",
+ "phase": "investigate",
+ "model": "claude-opus-5-6",
+ "answered_by": [
+  "claude-opus-5-6"
+ ],
+ "seconds": 166,
+ "calls": 23,
+ "by_tool": {
+  "open_case": 1,
+  "read_file": 1,
+  "query": 16,
+  "add_chart": 3,
+  "publish_insight": 2
+ },
+ "cost_usd": 1.241,
+ "ok": true,
+ "last_words": "The page is published: air was very likely leaking in 12 separate periods, from 27 February to 8 July, but the data can't show which part leaks.",
+ "name": "compressor-nomap-2",
+ "use_map": false,
+ "title": "Air was very likely leaking on and off since 27 February, last clearly on 8 July",
+ "verdict": "Likely leaks, 27 February to 8 July",
+ "html": "<p>In 12 periods of an hour or more, the compressor pumped non-stop and pressure did not build up as usual. Before that, most runs took under 2 minutes.</p>\n<div class=\"card bad\"><h3>11 periods: air at the dryer vent</h3>\n<p>The vent sensor should read zero while pumping. Here it did not.</p>\n{{chart:1}}\n<table><tr><th>Start</th><th>Hours</th></tr>\n<tr><td>27 Feb 21:42</td><td>1.3</td></tr>\n<tr><td>5 Mar 00:16</td><td>11.6</td></tr>\n<tr><td>20 Mar 07:12</td><td>4.4</td></tr>\n<tr><td>21 Mar 07:22</td><td>36.4*</td></tr>\n<tr><td>5 Apr 11:50</td><td>11.8</td></tr>\n<tr><td>11 Apr 00:23</td><td>25.5</td></tr>\n<tr><td>6 May 13:44</td><td>11.6</td></tr>\n<tr><td>12 May 22:22</td><td>21.4</td></tr>\n<tr><td>22 May 23:14</td><td>6.7</td></tr>\n<tr><td>27 May 10:06</td><td>1.0</td></tr>\n<tr><td>29 May 09:48</td><td>75.3*</td></tr></table>\n<p>*Includes recording gaps.</p></div>\n<div class=\"card bad\"><h3>8 July 14:25, 4.5 hours: likely another place</h3>\n<p>The vent stayed at zero, but pressure fell to 5.9 bar.</p>{{chart:2}}</div>\n<div class=\"card careful\"><h3>Not leak proof</h3><ul>\n<li><strong>Frozen readings:</strong> 10 Apr, 13 Apr, 19 May, 5 Jun, 15 Jun, 14 Jul, 15 Jul.</li>\n<li><strong>Motor off, pressure falling:</strong> 18 Apr, 12 May 01:50, 26 May, 7 Jul, 24 Jul, 27 Jul.</li></ul></div>\n<h3>What we can't tell</h3>\n<ul><li>The exact leaking part.</li><li>If 11 April began earlier: readings were frozen before.</li><li>If 1 July and 10 July were leaks or draining.</li></ul>\n<h3>Next</h3>\n<ul><li><strong>Mechanic:</strong> check the dryer drain valve for sticking. Then leak-test pipes and hoses.</li>\n<li><strong>Electrician:</strong> check why the motor stayed off.</li>\n<li><strong>Engineer:</strong> compare dates with repair records.</li></ul>"
+}

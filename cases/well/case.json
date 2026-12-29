@@ -1,0 +1,43 @@
+{
+ "id": "well",
+ "name": "Oil well",
+ "machine": "Offshore oil well",
+ "place": "Brazil",
+ "problem": "This offshore well went cold in about two hours. Did a safety valve close by itself, or is something blocking the pipe?",
+ "story": [
+  "At the top of the well, on the seabed, it went from 113 °C down to 7 °C.",
+  "A rig to work on it can cost more than US$500,000 a day, so it pays to know first."
+ ],
+ "find_out": "Where did the flow stop, and which signals prove it?",
+ "source": {
+  "name": "3W Dataset",
+  "by": "Petrobras",
+  "url": "https://github.com/petrobras/3W",
+  "license": "CC BY 4.0"
+ },
+ "real": "Recorded at a real well.",
+ "changed": [
+  "The two columns with the experts' labels were taken out."
+ ],
+ "origin": {
+  "line": "One recording from the [3W Dataset](https://github.com/petrobras/3W), which the oil company Petrobras shares for spotting trouble in offshore wells.",
+  "rows": [
+   [
+    "Made by",
+    "Petrobras, a Brazilian oil company."
+   ],
+   [
+    "Found on",
+    "GitHub, a site where people share code and data."
+   ],
+   [
+    "Its purpose, in its own words",
+    "“detection and classification of undesirable events that occur in offshore oil wells”"
+   ],
+   [
+    "The question above",
+    "Written for this demo, from the recording of well 3 on 22 November 2014. The right answer stays hidden until the case is solved."
+   ]
+  ]
+ }
+}

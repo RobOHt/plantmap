@@ -1,0 +1,48 @@
+{
+ "id": "compressor",
+ "name": "Compressor",
+ "machine": "Metro train compressor",
+ "place": "Portugal",
+ "problem": "The air compressor on this metro train sometimes runs for hours without a break. Is air leaking, and since when?",
+ "story": [
+  "On a normal day it only has to pump about 12% of the time.",
+  "There is no backup. If it fails, the train is taken out of service."
+ ],
+ "find_out": "When was air leaking? List every period, and say which odd days are something else.",
+ "source": {
+  "name": "MetroPT-3",
+  "by": "Davari, Veloso, Ribeiro and Gama, INESC TEC",
+  "url": "https://archive.ics.uci.edu/dataset/791/metropt+3+dataset",
+  "license": "CC BY 4.0"
+ },
+ "real": "Everything was recorded on a train in service.",
+ "changed": [
+  "Every date was moved forward by 312 weeks, so Claude can't lean on remembering this public dataset.",
+  "The company's list of failures was taken out."
+ ],
+ "origin": {
+  "line": "Real failures from [MetroPT-3](https://archive.ics.uci.edu/dataset/791/metropt+3+dataset), a public dataset for predicting when a train’s compressor will break. IBM’s AI test [AssetOpsBench](https://huggingface.co/datasets/ibm-research/AssetOpsBench) asks about the same one, in no. 1001 to 1015.",
+  "rows": [
+   [
+    "Made by",
+    "INESC TEC, a Portuguese research institute."
+   ],
+   [
+    "Found on",
+    "The UCI Machine Learning Repository, a site with free data for testing AI."
+   ],
+   [
+    "Its purpose, in its own words",
+    "“to support the development of predictive maintenance, anomaly detection, and remaining useful life (RUL) prediction models for compressors”"
+   ],
+   [
+    "The question above",
+    "Written for this demo."
+   ],
+   [
+    "What IBM asks",
+    "AssetOpsBench is a test for AI agents in industry. Number 1001: “is there a risk of an air leak failure occurring within the next 7 days?”"
+   ]
+  ]
+ }
+}

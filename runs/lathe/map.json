@@ -1,0 +1,21 @@
+{
+ "case": "lathe",
+ "phase": "map",
+ "model": "claude-opus-5-6",
+ "answered_by": [
+  "claude-opus-5-6"
+ ],
+ "seconds": 63,
+ "calls": 12,
+ "by_tool": {
+  "open_case": 1,
+  "read_file": 1,
+  "query": 6,
+  "suggest_things": 1,
+  "ask_person": 2,
+  "suggest_links": 1
+ },
+ "cost_usd": 0.492,
+ "ok": true,
+ "last_words": "The map is ready for your review: 9 things and 10 links, with the doubts written on the links I'm not sure about, and two questions for the crew still open."
+}

@@ -1,0 +1,6 @@
+{"title": "2 of 3 causes right, all 3 start times right", "against": "the technicians' notes that come with the dataset",
+ "rows": [
+  {"item": "Station 7", "claude": "Charging pump or a blocked pipe, since 23 April 2017", "record": "“Defective DHW control valve replaced.” Trouble marked from 23 April 2017.", "match": "no", "why": "Right day, wrong part."},
+  {"item": "Station 10", "claude": "Hot water valve or its control, since 3 May 2014, 15:40", "record": "“Actuator (DHW system) replaced.” Trouble marked from 3 May 2014, 16:00.", "match": "yes"},
+  {"item": "Station 18", "claude": "Target set to 10 °C, since 3 May 2019, 10:50", "record": "“The DHW controller was set to night mode. Reset to automatic.” Trouble marked from 3 May 2019, 11:00.", "match": "yes"}],
+ "note": "DHW means domestic hot water. An actuator is the motor that moves a valve."}

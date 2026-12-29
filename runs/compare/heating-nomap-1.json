@@ -1,0 +1,25 @@
+{
+ "case": "heating",
+ "phase": "investigate",
+ "model": "claude-opus-5-6",
+ "answered_by": [
+  "claude-opus-5-6"
+ ],
+ "seconds": 95,
+ "calls": 30,
+ "by_tool": {
+  "open_case": 1,
+  "read_file": 5,
+  "query": 19,
+  "add_chart": 3,
+  "publish_insight": 2
+ },
+ "cost_usd": 1.031,
+ "ok": true,
+ "last_words": "The page is published: send a pump and heat exchanger mechanic to station 7, a valve technician to station 10, and a controls technician to station 18, though the exact failed part still has to be checked on site.",
+ "name": "heating-nomap-1",
+ "use_map": false,
+ "title": "Three different faults: a cold tank, water not heated, and a target set to 10 °C",
+ "verdict": "Three faults, three different visits",
+ "html": "<p>Send a pump and heat exchanger mechanic to station 7, a valve technician to station 10, and a controls technician to station 18.</p>\n<div class=\"card bad\"><h3>Station 7: heat does not reach the tank</h3><p>Began <strong>23 April 2017</strong>, months before the complaint. Supply stays near 63 °C. The tank top has not passed 18 °C since 30 April.</p>{{chart:1}}</div>\n<div class=\"card bad\"><h3>Station 10: water is not heated</h3><p>Began <strong>3 May 2014, 15:40</strong>. The target stayed at 62 °C, but supply fell to 13.4 °C. Network heat still arrived.</p>{{chart:2}}</div>\n<div class=\"card careful\"><h3>Station 18: target dropped</h3><p>Began <strong>3 May 2019, 10:50</strong>. The target went from 64 to 10 °C. Only then did the water cool. Heating kept running.</p>{{chart:3}}</div>\n<h3>What we can't tell</h3>\n<ul><li>Station 7: weak pump, closed valve or blocked exchanger. Also why the complaint came so late.</li><li>Station 10: valve, its motor or a safety cut-out.</li><li>Station 18: who or what changed the target.</li></ul>\n<h3>What to do next</h3>\n<ul><li>Station 7: mechanic checks charging pump, valves and exchanger. Ask about hygiene: the tank was cold for months.</li><li>Station 10: technician checks the hot water valve, motor and cut-out.</li><li>Station 18: controls technician checks mode, schedule and change history before resetting.</li></ul>"
+}

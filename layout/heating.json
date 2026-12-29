@@ -1,0 +1,7 @@
+{"cols": 6, "rows": 3,
+ "things": {
+  "network_temp": [0, 0, {"code": "TT"}], "hot_water_target": [2, 0, {"code": "TC"}], "tank_target": [4, 0, {"code": "TC"}], "tank_top": [5, 0, {"code": "TT"}],
+  "district_heating": [0, 1], "hot_water_valve": [1, 1], "hot_water_exchanger": [2, 1], "tank_pump": [3, 1], "hot_water_tank": [4, 1],
+  "heating_temp": [0, 2, {"code": "TT"}], "hot_water_temp": [2, 2, {"code": "TT"}], "tank_bottom": [5, 2, {"code": "TT"}]},
+ "links": {"1": "T B", "2": "R L", "3": "R L", "4": "B T", "5": "T B", "6": "R L", "7": "R L", "8": "R-9 x:m4 y:0 L", "9": "R+9 x:m4 y:2 L", "10": "T B",
+  "11": "T y:g0 x:2 T", "13": "L x:1 T", "14": "B T"}}

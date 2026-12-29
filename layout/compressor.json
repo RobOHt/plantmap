@@ -1,0 +1,10 @@
+{"cols": 6, "rows": 3,
+ "things": {
+  "start_signal": [0, 0, {"code": "PC"}], "tower_discharge": [2, 0, {"code": "PDT"}], "panel_pressure": [4, 0, {"code": "PT"}], "low_pressure": [5, 0, {"code": "PAL"}],
+  "intake_valve": [0, 1], "compressor": [1, 1], "drying_towers": [2, 1, {"symbol": "towers"}], "air_tanks": [3, 1], "air_use": [4, 1],
+  "motor_current": [0, 2, {"code": "IT"}], "outlet_pressure": [1, 2, {"code": "PT"}], "oil_temp": [2, 2, {"code": "TT"}]},
+ "links": {"1": "R L", "2": "R L", "3": "R L", "4": "B y:g2-8 x:4 B", "5": "T B", "6": "T y:0 L", "7": "T y:g0 x:0 T", "8": "B T", "9": "R L",
+  "10": "B-12 y:g2+8 x:0 T", "11": "B T", "12": "B+12 y:g2+8 x:2 T", "13": "T B", "14": "R L"},
+ "words": {"start_signal": ["PUMP", "REST"], "intake_valve": ["OPEN", "SHUT"], "drying_towers": ["TOWER 1", "TOWER 2"], "low_pressure": ["QUIET", "ALARM"]},
+ "full_lead": ["MPG", "DV_pressure"],
+ "active": {"start_signal": 0, "intake_valve": 0, "drying_towers": 0}}

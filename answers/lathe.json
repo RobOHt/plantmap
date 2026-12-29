@@ -1,0 +1,5 @@
+{"title": "2 of 2 causes right", "against": "the fault labels that come with the dataset",
+ "rows": [
+  {"item": "Stop A", "claude": "Probably a leak", "record": "Leakage in hydraulics system", "match": "yes"},
+  {"item": "Stop B", "claude": "Probably the sensor or its cable", "record": "Hyd_Pressure Sensor is defective", "match": "yes"}],
+ "note": "The map holds up too. The experts drew 5 links between these signals. Claude found 4 of them and added none that they don't have."}

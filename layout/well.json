@@ -1,0 +1,7 @@
+{"cols": 5, "rows": 3, "left": 92,
+ "things": {
+  "master_valve": [0, 0, {"rot": 90, "label": "left"}], "subsea_tree": [1, 0], "wing_valve": [2, 0], "production_line": [3, 0, {"span": 0.92}], "production_choke": [4, 0],
+  "downhole_valve": [0, 1, {"rot": 90, "label": "left"}], "tree_temperature": [1, 1, {"code": "TT"}], "tree_pressure": [2, 1, {"code": "PT"}], "choke_pressure": [4, 1, {"code": "PT"}],
+  "well_bottom": [0, 2, {"rot": -90, "label": "left"}], "downhole_pressure": [1, 2, {"code": "PT"}]},
+ "links": {"1": "T B", "2": "T B", "3": "R L", "4": "R L", "5": "R L", "6": "R L", "7": "R L", "8": "B+14 y:g1 x:2 T", "9": "B T", "10": "B T",
+  "11": "R x:m0 y:g2 x:2 B", "12": "R x:m0 y:g2 x:1 T", "13": "R L", "14": "B y:1 R"}}

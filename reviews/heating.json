@@ -1,0 +1,11 @@
+{
+ "reviewer": "Checked for this demo with the dataset's own notes on these stations",
+ "reject": {
+  "12": "No. At station 7 one changed without the other. Both are set in the controller."
+ },
+ "notes": {},
+ "answers": {
+  "1": "Yes, both are normal parts of these stations."
+ },
+ "checked_by": "with the dataset's notes"
+}

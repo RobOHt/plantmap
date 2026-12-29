@@ -1,0 +1,7 @@
+{"cols": 6, "rows": 3,
+ "things": {
+  "flow_1": [0, 0, {"code": "FT"}], "turbidity": [2, 0, {"code": "AT"}], "chlorine_1": [3, 0, {"code": "AT"}], "chlorine_2": [4, 0, {"code": "AT"}],
+  "water_out": [0, 1], "sample_line": [3, 1, {"span": 2.9}], "sensor_check": [5, 1],
+  "flow_2": [0, 2, {"code": "FT"}], "conductivity": [2, 2, {"code": "AT"}], "redox": [3, 2, {"code": "AT"}], "ph_value": [4, 2, {"code": "AT"}]},
+ "links": {"1": "R L", "2": "T B", "3": "B T", "4": "T@3 B", "5": "T@4 B", "6": "B@4 T", "7": "B@3 T", "8": "B@2 T", "9": "T@2 B",
+  "10": "B y:2 R", "11": "B+12 y:g3 x:3 B", "12": "T y:0 R", "13": "R L", "14": "R L"}}

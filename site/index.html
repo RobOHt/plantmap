@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plantmap</title>
+<meta name="claude:search" content="A dashboard for finding out why a machine failed. Pick one of five real cases, read the problem, look at the raw files, follow the map of signals, replay the recordings and read what the AI found, checked against the real answer. Looks like a factory control panel with a process drawing, in light and dark. Also known as a plant data model or root cause workbench.">
+<!--FONTS-->
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header id="top"><button id="brand" aria-expanded="false" aria-controls="about">Plantmap<i>?</i></button><nav id="cases" aria-label="Cases"></nav>
+<button id="theme" aria-label="Switch between light and dark"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 2.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg></button></header>
+<section id="about" hidden aria-label="How it works"><h2>How it works</h2>
+<ol><li><b>A case starts with three things:</b> a problem, raw files, and a map of what the signals mean.</li>
+<li><b>Claude solves the problem.</b> It looks through the recordings and tests its ideas.</li>
+<li><b>It publishes an insight.</b> The server checks every number in it first.</li></ol>
+<p>At a real plant, its own people would have made the map. Here Claude made it beforehand to stand in for theirs.</p>
+<p>The five cases use public recordings. The yellow box says where each problem comes from, what is real and what was changed. Claude’s runs were recorded, so nothing here is live.</p>
+<p><a href="https://github.com/RobOHt/plantmap">Code on GitHub</a><br><a href="https://roboht.github.io/plant-proof/">Earlier demo: PlantProof</a>, with two made-up plants and no AI inside</p></section>
+<main id="work" aria-busy="true">
+<div class="col" id="left">
+ <section id="job" aria-label="The problem"></section>
+ <section id="files" class="pane" aria-label="Raw files"><div class="head"><h2 class="plate">Raw files</h2><span class="note" id="filenote"></span><button class="grow" data-grow="files"></button></div>
+  <ul id="filelist"></ul><p id="filekey" hidden><i></i>Lines used as proof</p><div id="raw" tabindex="0" aria-label="File contents"></div></section>
+</div>
+<div class="col" id="mid">
+ <section id="map" class="pane" aria-label="Map"><div class="head"><h2 class="plate">Map</h2><span class="note" id="when"></span><button class="grow" data-grow="map"></button></div>
+  <div id="canvas"><svg id="draw" role="group" aria-label="Process drawing"></svg></div><div id="face" hidden></div><div id="block"></div></section>
+ <section id="signals" class="pane" aria-label="Signals"><div class="head"><h2 class="plate">Signals</h2><div id="views" role="group" aria-label="Recording"></div><button id="play" class="key small">Replay</button><button class="grow" data-grow="signals"></button></div>
+  <div id="paper"><svg id="lanes" role="slider" tabindex="0" aria-label="Time of the readings"></svg><svg id="axis" aria-hidden="true"></svg></div></section>
+</div>
+<section id="side" class="pane col" aria-label="Findings"><div class="head"><div id="tabs" role="group" aria-label="Findings"></div><button class="grow" data-grow="side"></button></div><div id="sheet"></div></section>
+</main>
+<!--DATA-->
+<script src="app.js"></script>
+</body></html>

@@ -1,0 +1,25 @@
+{
+ "case": "compressor",
+ "phase": "investigate",
+ "model": "claude-opus-5-6",
+ "answered_by": [
+  "claude-opus-5-6"
+ ],
+ "seconds": 235,
+ "calls": 29,
+ "by_tool": {
+  "open_case": 1,
+  "read_file": 1,
+  "query": 22,
+  "add_chart": 3,
+  "publish_insight": 2
+ },
+ "cost_usd": 1.469,
+ "ok": true,
+ "last_words": "The page is published: the signals point to an air leak at the dryer drain, with short bursts from 26 February, 9 long periods between 5 March and 1 June, and a different leak on 8 July.",
+ "name": "compressor-nomap-1",
+ "use_map": false,
+ "title": "Yes: air leaked in 9 long periods from 5 March, and differently on 8 July",
+ "verdict": "Yes, leaks from February to July",
+ "html": "<p>The signals point to <strong>two different leaks</strong>.</p>\n<div class=\"card bad\"><h3>Leak at the dryer drain</h3>\n<p>Drain pressure averaged 1.7 bar on 5 Apr. Normal while pumping: near zero.</p>\n{{chart:1}}\n<table>\n<tr><td>5 Mar 00:18–11:48</td></tr>\n<tr><td>20 Mar 07:13–11:36</td></tr>\n<tr><td>21 Mar 07:24–22 Mar 19:49*</td></tr>\n<tr><td>5 Apr 11:51–23:34</td></tr>\n<tr><td>11 Apr 00:23–12 Apr 01:53</td></tr>\n<tr><td>6 May 13:44–7 May 01:17*</td></tr>\n<tr><td>12 May 22:23–13 May 19:48*</td></tr>\n<tr><td>22 May 23:15–23 May 05:54</td></tr>\n<tr><td>29 May 09:50–1 Jun 13:07*</td></tr></table>\n<p>*Recording gaps inside or after.</p>\n<p><strong>Short bursts:</strong> February 26, 27. March 2, 3, 4, 19. April 22. May 3, 11, 12, 14, 16, 25, 27.</p></div>\n<div class=\"card bad\"><h3>Other leak: 8 Jul, midnight to 18:52</h3>\n<p>Between pumping, pressure fell 0.40 bar per minute. Days later: 0.11.</p>\n{{chart:2}}</div>\n<div class=\"card careful\"><h3>Not proof of a leak</h3>\n<p><strong>Frozen readings:</strong> April 10, 13. May 19. June 5, 15. July 14, 15.</p>\n<p><strong>Motor off, not pumping:</strong> April 18. May 26. July 7, 24, 27.</p>\n{{chart:3}}</div>\n<h3>Can't tell</h3>\n<p>Which part failed. What happened in recording gaps.</p>\n<h3>Next</h3>\n<ul><li><strong>Mechanic:</strong> check dryer drain valves; leak-test pipes after the dryer.</li>\n<li><strong>Office:</strong> compare dates with repair records.</li></ul>"
+}

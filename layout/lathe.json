@@ -1,0 +1,7 @@
+{"cols": 5, "rows": 3,
+ "things": {
+  "pump_feedback": [0, 0, {"code": "YS"}], "pump_command": [1, 0], "pressure_alarm": [4, 0, {"code": "PA"}],
+  "oil_tank": [0, 1], "oil_pump": [1, 1], "charge_valve": [2, 1], "accumulator": [3, 1], "oil_pressure": [4, 1, {"code": "PT"}],
+  "oil_level": [0, 2, {"code": "LS"}]},
+ "links": {"1": "B T", "2": "R L", "3": "B T", "4": "L R", "5": "R L", "6": "R L", "7": "R L", "8": "B y:g2 x:2 B", "9": "T B", "10": "L R"},
+ "words": {"pump_feedback": ["NO", "YES"], "charge_valve": ["SHUT", "OPEN"], "pressure_alarm": ["QUIET", "ALARM"], "oil_level": ["LOW", "OK"]}}

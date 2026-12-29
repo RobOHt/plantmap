@@ -1,0 +1,44 @@
+{
+ "id": "lathe",
+ "name": "Lathe",
+ "machine": "Vertical lathe",
+ "place": "Germany",
+ "problem": "The lathe stopped twice on the same oil pressure alarm. Is oil leaking, or is a sensor wrong?",
+ "story": [
+  "Both times it stayed stopped until the alarm was cleared.",
+  "A leak means the oil system needs a repair before the next run. A bad sensor is a small swap."
+ ],
+ "find_out": "For each stop: is it a leak or a bad sensor, and what should the crew check first?",
+ "source": {
+  "name": "causRCA",
+  "by": "Mehling, Pieper and Lüke, Fraunhofer IWU",
+  "url": "https://zenodo.org/records/15876410",
+  "license": "Apache 2.0"
+ },
+ "real": "The normal run is real production. The two stops come from the machine's real controller, connected to a simulated machine with a planted fault.",
+ "changed": [
+  "Files were renamed.",
+  "The fault labels and the experts' own map were kept away from Claude."
+ ],
+ "origin": {
+  "line": "Fault tests 8 and 9 from [causRCA](https://zenodo.org/records/15876410), a public test set for finding out why machines fail.",
+  "rows": [
+   [
+    "Made by",
+    "Fraunhofer IWU, a German research institute for machine tools."
+   ],
+   [
+    "Found on",
+    "Zenodo, a site where researchers share their data."
+   ],
+   [
+    "Its purpose, in its own words",
+    "“benchmarking of methods in causal discovery, root cause analysis, anomaly detection, and fault diagnosis in general”"
+   ],
+   [
+    "The question above",
+    "Written for this demo. Both tests set off the same alarm, each for a different reason."
+   ]
+  ]
+ }
+}

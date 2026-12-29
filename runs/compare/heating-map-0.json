@@ -1,0 +1,25 @@
+{
+ "case": "heating",
+ "phase": "investigate",
+ "model": "claude-opus-5-6",
+ "answered_by": [
+  "claude-opus-5-6"
+ ],
+ "seconds": 80,
+ "calls": 27,
+ "by_tool": {
+  "open_case": 1,
+  "read_file": 3,
+  "query": 19,
+  "add_chart": 3,
+  "publish_insight": 1
+ },
+ "cost_usd": 0.857,
+ "ok": true,
+ "last_words": "The page is published: station 7 has a tank that isn't charging (send a heating mechanic), station 10 makes no hot water (send a control technician), and station 18 has its hot water target set to 10 °C (send whoever operates the controller).",
+ "name": "heating-map-0",
+ "use_map": true,
+ "title": "Three different faults: tank charging, hot water heating, and a target set to 10 °C",
+ "verdict": "Three stations, three different faults",
+ "html": "<p>Each station needs a different check. Network heat was reaching all three when people complained.</p>\n<div class=\"card bad\"><h3>Station 7: tank not charging</h3>\n<p><strong>Since 23 April 2017</strong>, on and off at first. After 29 April the tank top never passed 40 °C again. The supply stayed hot. Likely the charging pump or a blocked pipe.</p>\n{{chart:1}}</div>\n<div class=\"card bad\"><h3>Station 10: no heat into hot water</h3>\n<p><strong>Since 3 May 2014, 15:40.</strong> The target stayed at 62 °C. The radiator target fell to 40 °C in the same reading, so check the controller too, not only the valve.</p>\n{{chart:2}}</div>\n<div class=\"card careful\"><h3>Station 18: target too low</h3>\n<p><strong>Since 3 May 2019, 10:50.</strong> Both hot water targets fell to 10 °C. The water cooled afterwards.</p>\n{{chart:3}}</div>\n<h3>What we can't tell</h3>\n<ul><li>Pumps and valves have no signal, so the broken part is not proven.</li><li>Who or what changed the target at station 18.</li><li>Why station 7 was reported so late.</li></ul>\n<h3>What to do next</h3>\n<ul><li><strong>Station 7, heating mechanic:</strong> check pump, power and flow.</li><li><strong>Station 10, control technician:</strong> check controller, then valve and its drive.</li><li><strong>Station 18, controller operator:</strong> ask who changed it, then restore the target.</li></ul>"
+}

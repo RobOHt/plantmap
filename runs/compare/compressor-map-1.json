@@ -1,0 +1,25 @@
+{
+ "case": "compressor",
+ "phase": "investigate",
+ "model": "claude-opus-5-6",
+ "answered_by": [
+  "claude-opus-5-6"
+ ],
+ "seconds": 142,
+ "calls": 25,
+ "by_tool": {
+  "open_case": 1,
+  "read_file": 1,
+  "query": 19,
+  "add_chart": 3,
+  "publish_insight": 1
+ },
+ "cost_usd": 0.968,
+ "ok": true,
+ "last_words": "The page is published: air leaked at the drying towers, on and off, from 26 February to 1 June, and 8 July was probably a separate air loss, though a weak pump is also possible.",
+ "name": "compressor-map-1",
+ "use_map": true,
+ "title": "Yes, air leaked at the drying towers, on and off, from 26 February to 1 June",
+ "verdict": "Tower leak, February to June",
+ "html": "<p><strong>A tower drain probably stuck open again and again. On 8 July, air was probably lost somewhere else.</strong></p>\n<div class=\"card bad\"><h3>Leak at the towers</h3>\n<p>Discharge pressure stayed up during these runs. Normally it is near zero.</p>\n{{chart:1}}\n<table><tr><th>From</th><th>To</th><th>Hours pumping</th></tr>\n<tr><td>5 March</td><td>same day</td><td>11.6</td></tr>\n<tr><td>20 March</td><td>same day</td><td>4.4</td></tr>\n<tr><td>21 March</td><td>22 March</td><td>22.2*</td></tr>\n<tr><td>5 April</td><td>same day</td><td>11.8</td></tr>\n<tr><td>11 April</td><td>12 April</td><td>25.5</td></tr>\n<tr><td>6 May</td><td>7 May</td><td>11.2</td></tr>\n<tr><td>12 May</td><td>13 May</td><td>21.4</td></tr>\n<tr><td>22 May</td><td>23 May</td><td>6.7</td></tr>\n<tr><td>29 May</td><td>1 June</td><td>49.2*</td></tr></table>\n<p>*Recording has gaps.</p>\n<p>Under two hours: 27 February, 4 March, 19 March, 22 April, 12 May (morning), 25 May, 27 May. A few were under 30 minutes, the first on 26 February.</p></div>\n<div class=\"card careful\"><h3>8 July: probably another leak</h3>\n<p>It pumped for 4.5 hours, yet pressure fell to 5.9 bar.</p>\n{{chart:2}}</div>\n<div class=\"card good\"><h3>Not leaks: frozen readings</h3>\n<p>10 April, 13 April, 19 to 21 May, 5 June, 15 to 18 June, 14 July, 15 July.</p>\n{{chart:3}}</div>\n<h3>What we can't tell</h3>\n<ul><li>What happened during gaps and freezes.</li>\n<li>If 8 July was a leak or a weak pump.</li>\n<li>Why pressure also stayed low on 1 July and 10 July.</li></ul>\n<h3>What to do next</h3>\n<ul><li><strong>Mechanic:</strong> check both tower drains, then pipes and pump.</li>\n<li><strong>Maintenance office:</strong> compare these dates with repairs.</li>\n<li><strong>Recorder technician:</strong> find out why readings froze.</li></ul>"
+}

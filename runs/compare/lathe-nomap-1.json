@@ -1,0 +1,24 @@
+{
+ "case": "lathe",
+ "phase": "investigate",
+ "model": "claude-opus-5-6",
+ "answered_by": [
+  "claude-opus-5-6"
+ ],
+ "seconds": 49,
+ "calls": 15,
+ "by_tool": {
+  "open_case": 1,
+  "query": 11,
+  "add_chart": 2,
+  "publish_insight": 1
+ },
+ "cost_usd": 0.394,
+ "ok": true,
+ "last_words": "The page is now published, and I'm finishing up: Stop A looks like a leak and Stop B like a bad sensor or cable, but neither is proven until the crew checks on site.",
+ "name": "lathe-nomap-1",
+ "use_map": false,
+ "title": "Stop A looks like a leak; stop B looks like a bad sensor or cable",
+ "verdict": "A: likely leak. B: likely sensor.",
+ "html": "<p>Same alarm, two different patterns. Look for lost oil first in A. Check the sensor wiring first in B. Neither cause is proven yet.</p>\n<div class=\"card bad\"><h3>Stop A: likely leak</h3>\n<p>Pressure fell steadily from 9,728 to 278 in 21 s. The charge valve, which refills pressure, stayed open 5.1 s without effect. In the normal run it never needed more than 1.6 s.</p>\n{{chart:1}}</div>\n<div class=\"card careful\"><h3>Stop B: likely sensor or cable</h3>\n<p>With the pump off, the reading jumped from 856 to 12,884 in 0.9 s. Real oil pressure is very unlikely to do that.</p>\n{{chart:2}}</div>\n<h3>What we can't tell</h3>\n<ul><li>In A, a weak pump, a stuck valve or a drifting sensor is also possible. The reading later rose while the pump was still off.</li>\n<li>The stops have no oil level data. The normal run has no pressure data.</li></ul>\n<h3>What to do next</h3>\n<ul><li><strong>Hydraulic technician, before restart:</strong> check oil level, hoses and fittings. If dry, check pump and charge valve.</li>\n<li><strong>Electrician:</strong> check sensor plug and cable, then swap the sensor.</li>\n<li><strong>Both:</strong> compare the reading with a hand gauge.</li></ul>"
+}

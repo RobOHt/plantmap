@@ -1,0 +1,25 @@
+{
+ "case": "heating",
+ "phase": "investigate",
+ "model": "claude-opus-5-6",
+ "answered_by": [
+  "claude-opus-5-6"
+ ],
+ "seconds": 81,
+ "calls": 31,
+ "by_tool": {
+  "open_case": 1,
+  "read_file": 5,
+  "query": 21,
+  "add_chart": 3,
+  "publish_insight": 1
+ },
+ "cost_usd": 0.757,
+ "ok": true,
+ "last_words": "The page is published: station 7 needs a pump technician, station 10 a heating controls technician, and at station 18 the operator should first check why the hot water target was changed to 10 °C.",
+ "name": "heating-map-1",
+ "use_map": true,
+ "title": "Three different faults: tank filling, missing heat, and a changed setting",
+ "verdict": "Three stations, three different faults",
+ "html": "<p><strong>Station 7 needs a pump technician, station 10 a heating controls technician. At station 18, check the settings first.</strong> Network heat reached all three.</p>\n<div class=\"card bad\"><h3>Station 7: tank not filling</h3><p>Cold spells began on 23 April 2017. The tank stayed cold from 29 April. Water before the tank stayed near 60 °C. Likely the charging pump or a blocked pipe.</p>{{chart:1}}</div>\n<div class=\"card bad\"><h3>Station 10: no heat into hot water</h3><p>On 3 May 2014 at 15:40, supply fell from 62 to 13 °C. The room heating target dropped to 40 °C in the same step. Suspect the controller or hot water valve.</p>{{chart:2}}</div>\n<div class=\"card careful\"><h3>Station 18: target set to 10 °C</h3><p>On 3 May 2019 at 10:50, the target fell from 64 °C. Then the water cooled.</p>{{chart:3}}</div>\n<h3>What we can't tell</h3><ul><li>Pump and valve have no signals.</li><li>Why station 7's complaint came only on 26 November.</li><li>Who or what changed station 18.</li></ul>\n<h3>What to do next</h3><ul><li><strong>Station 7, pump technician:</strong> check pump, power and flow.</li><li><strong>Station 10, controls technician:</strong> check controller, then valve.</li><li><strong>Station 18, operator:</strong> ask who changed it. Restore the target if not intended.</li></ul>"
+}

@@ -1,0 +1,25 @@
+{
+ "case": "heating",
+ "phase": "investigate",
+ "model": "claude-opus-5-6",
+ "answered_by": [
+  "claude-opus-5-6"
+ ],
+ "seconds": 98,
+ "calls": 28,
+ "by_tool": {
+  "open_case": 1,
+  "read_file": 5,
+  "query": 17,
+  "add_chart": 3,
+  "publish_insight": 2
+ },
+ "cost_usd": 0.951,
+ "ok": true,
+ "last_words": "The page is published: station 7 most likely needs a pump technician, station 10 a heating valve technician, and station 18 a controls technician, but the parts themselves still need checking on site.",
+ "name": "heating-nomap-2",
+ "use_map": false,
+ "title": "Three different faults: likely tank pump, heat valve and control setting",
+ "verdict": "Three faults, three different people",
+ "html": "<p>Station 7 heats water, but it does not reach the tank. Station 10 asks for heat and gets none. Station 18 is told not to heat.</p>\n<div class=\"card bad\"><h3>Station 7: send a pump technician</h3><p>Long cold spells began on <strong>23 April 2017</strong>. After 29 April the tank stayed cold. The heated water stayed near 63 °C.</p>{{chart:1}}</div>\n<div class=\"card bad\"><h3>Station 10: send a heating valve technician</h3><p>Failed on <strong>3 May 2014 at 15:40</strong>. The target stayed at 62 °C. Room heating still got heat.</p>{{chart:2}}</div>\n<div class=\"card careful\"><h3>Station 18: send a controls technician</h3><p>On <strong>3 May 2019 at 10:50</strong> the target fell from 64 to 10 °C. The water cooled afterwards.</p>{{chart:3}}</div>\n<h3>What we can't tell</h3>\n<ul><li>No pump or valve signals are logged. Those parts are likely, not proven.</li><li>7: why the complaint came only on 26 November.</li><li>10: the heating target also dropped at 15:40. The controller may be involved.</li><li>18: who or what changed the target.</li></ul>\n<h3>On site</h3>\n<ul><li><strong>7:</strong> check the pump between heat exchanger and tank, then blockages.</li><li><strong>10:</strong> check the hot water valve, its motor and its control signal.</li><li><strong>18:</strong> check hot water mode, timer and alarms before resetting the target.</li></ul>"
+}

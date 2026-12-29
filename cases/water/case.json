@@ -1,0 +1,43 @@
+{
+ "id": "water",
+ "name": "Water",
+ "machine": "Drinking water plant",
+ "place": "Germany",
+ "problem": "The readings at the waterworks jump from time to time. Is the water really changing, or is a sensor just being checked?",
+ "story": [
+  "Nine sensors measure the water on its way out, once a minute.",
+  "A real change has to be caught early. Too many false alarms, and people stop looking."
+ ],
+ "find_out": "Which jumps are real changes in the water, and which come from sensor checks or from the flow?",
+ "source": {
+  "name": "GECCO Industrial Challenge 2018",
+  "by": "Rehbach and others, TH Köln, with Thüringer Fernwasserversorgung",
+  "url": "https://zenodo.org/records/3884398",
+  "license": "CC BY 4.0"
+ },
+ "real": "The readings are real. The people who published them added some simulated events.",
+ "changed": [
+  "The column that marks the events was taken out."
+ ],
+ "origin": {
+  "line": "The [GECCO 2018 contest](https://zenodo.org/records/3884398) on finding changes in drinking water. The same problem is proposed for [Terminal-Bench Science, no. 3160](https://github.com/harbor-framework/terminal-bench-science/pull/3160).",
+  "rows": [
+   [
+    "Made by",
+    "TH Köln, a German university, with readings from the water company Thüringer Fernwasserversorgung."
+   ],
+   [
+    "Found on",
+    "Terminal-Bench Science, a test for AI agents. The proposal hasn’t been accepted yet. The data here is the original from the contest, not the benchmark’s copy."
+   ],
+   [
+    "Its goal, in its own words",
+    "“develop an online monitoring tool to detect changes in water quality”"
+   ],
+   [
+    "The question above",
+    "A short version of that goal, written for this demo."
+   ]
+  ]
+ }
+}

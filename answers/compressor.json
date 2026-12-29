@@ -1,0 +1,8 @@
+{"title": "Found all 4 leaks on the company's list", "against": "the failure list from the train company",
+ "rows": [
+  {"item": "11 April", "claude": "From 00:23 to 12 April, 01:53", "record": "Air leak, the whole day", "match": "yes"},
+  {"item": "22 May", "claude": "From 23:14 to 05:54", "record": "Air leak from 23:30 to 06:00", "match": "yes"},
+  {"item": "29 May", "claude": "From 09:48 to 1 June, 13:07", "record": "Air leak from 10:00 to 31 May, 14:30", "match": "yes"},
+  {"item": "8 July", "claude": "From 14:25 to 18:52", "record": "Air leak from 14:30 to 19:00", "match": "yes"},
+  {"item": "Six more", "claude": "5, 20 and 21 March, 5 April, 6 and 12 May", "record": "Not on the list", "match": "open"}],
+ "note": "The six extra periods look the same in the data, but nobody has confirmed them. A separate check of the raw log found the same ten periods."}

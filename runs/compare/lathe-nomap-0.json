@@ -1,0 +1,25 @@
+{
+ "case": "lathe",
+ "phase": "investigate",
+ "model": "claude-opus-5-6",
+ "answered_by": [
+  "claude-opus-5-6"
+ ],
+ "seconds": 55,
+ "calls": 17,
+ "by_tool": {
+  "open_case": 1,
+  "read_file": 1,
+  "query": 11,
+  "add_chart": 2,
+  "publish_insight": 2
+ },
+ "cost_usd": 0.474,
+ "ok": true,
+ "last_words": "The page is published: stop A looks like an oil leak, though a sensor fault is still possible, and stop B looks like a bad pressure sensor or cable.",
+ "name": "lathe-nomap-0",
+ "use_map": false,
+ "title": "Stop A looks like an oil leak; stop B looks like a bad pressure sensor",
+ "verdict": "A: likely leak. B: likely sensor.",
+ "html": "<p>Same alarm, two likely causes. <strong>Check for a leak first after stop A, and the sensor and its cable first after stop B.</strong></p>\n<div class=\"card bad\"><h3>Stop A: likely leak</h3>\n<p>Pressure fell steadily from 9,728 to 278 in 21 seconds. The refill valve was open for 5 seconds, but the fall did not slow.</p>{{chart:1}}</div>\n<div class=\"card careful\"><h3>Stop B: likely sensor or cable</h3>\n<p>With the pump off, the reading jumped from 856 to 12,884 in about 1 second. Real oil pressure is very unlikely to do that.</p>{{chart:2}}</div>\n<h3>What we can't tell</h3>\n<ul><li>Whether A is really a leak. The reading rose again before the pump restarted, so a sensor fault is still possible.</li>\n<li>Where oil escapes. The stop recordings have no oil level.</li>\n<li>What normal pressure looks like. The normal run has no pressure reading.</li></ul>\n<h3>What to do next</h3>\n<ul><li><strong>Hydraulic technician, before the next run:</strong> check oil level, hoses, fittings and valves for A. Compare the reading with a separate gauge.</li>\n<li><strong>Electrician:</strong> check plug and cable for B, then swap the sensor if needed.</li></ul>"
+}
