@@ -11,7 +11,7 @@ from playwright.sync_api import sync_playwright
 PAGE = (Path(__file__).resolve().parents[1] / "dist" / "plantmap.html").as_uri()
 OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else None
 CASES = ["lathe", "compressor", "heating", "water", "well"]
-SIZES = {"small-laptop": (1280, 720), "laptop": (1440, 900), "desktop": (1920, 1080), "tablet": (820, 1180), "phone": (390, 844)}
+SIZES = {"wide": (2560, 1300), "small-laptop": (1280, 720), "laptop": (1440, 900), "desktop": (1920, 1080), "tablet": (820, 1180), "phone": (390, 844)}
 
 
 def check(name: str, ok: bool, extra: str = "") -> None:
@@ -43,6 +43,9 @@ with sync_playwright() as p:
             check(f"{size} {case}: the open case is in sight", tab)
             src = page.evaluate("(() => { const b = document.querySelector('.from'), r = b.getBoundingClientRect(); return [b.querySelectorAll('p a').length, r.top < innerHeight, b.querySelector('p').innerText] })()")
             check(f"{size} {case}: the source of the problem is named", src[0] >= 1 and "](" not in src[2] and (src[1] or size in ("tablet", "phone")), "" if src[0] else src[2])
+            if size not in ("tablet", "phone"):
+                used = page.evaluate("(() => { const s = document.querySelector('#sheet'), b = s.getBoundingClientRect(); return (Math.max(...[...s.children].map(c => c.getBoundingClientRect().bottom)) - b.top) / b.height })()")
+                check(f"{size} {case}: the right side isn't mostly empty", used > 0.55, f"{used:.0%} used")
             spill = page.evaluate("(() => { const b = document.querySelector('#block').getBoundingClientRect(); return [...document.querySelectorAll('#block div, #block i')].filter(d => d.getBoundingClientRect().right > b.right + 1).length })()")
             check(f"{size} {case}: the title block fits", not spill)
             # Names on the map must not run into each other.

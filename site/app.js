@@ -52,7 +52,7 @@ async function open(id) {
   if (!INDEX.some(c => c.id === id)) id = INDEX[0].id;
   stop(); S.id = id; drawCases(); $('work').setAttribute('aria-busy', 'true');
   const d = await load(id); if (S.id !== id) return;
-  S.d = d; S.pick = null; S.tab = 'insight'; S.file = (d.files.find(f => f.cited.length) || d.files[0]).name; S.aim = 0;
+  S.d = d; S.pick = null; S.tab = d.insight ? 'insight' : 'links'; S.file = (d.files.find(f => f.cited.length) || d.files[0]).name; S.aim = 0;
   const here = $('cases').querySelector('[aria-current]'), bar = $('cases'); if (here && bar.scrollWidth > bar.clientWidth) bar.scrollLeft = here.offsetLeft - bar.offsetLeft - 40;
   drawJob(); drawFiles(); view(0); drawSide(); $('sheet').scrollTop = 0; $('left').scrollTop = 0; $('work').setAttribute('aria-busy', 'false');
 }
@@ -245,14 +245,13 @@ function play() {
 
 /* ---- right side: the finding, the links with their proof, and what Claude did ---- */
 function drawSide() {
-  const tabs = [['insight', 'Insight'], ['links', `Links (${S.d.links.length})`], ['log', 'Run log']];
+  const tabs = [...(S.d.insight ? [['insight', 'Insight']] : []), ['links', `Links (${S.d.links.length})`], ['log', 'Run log']];
   $('tabs').innerHTML = tabs.map(([k, s]) => `<button data-tab="${k}" aria-pressed="${k === S.tab}">${s}</button>`).join('');
   const box = $('sheet'), keep = box.scrollTop; box.innerHTML = { insight: sideInsight, links: sideLinks, log: sideLog }[S.tab](); if (S.tab === 'insight') frame(); else box.scrollTop = keep;
 }
 const LAMP = { yes: 'ok', no: 'bad', open: '' };
 function sideInsight() {
   const i = S.d.insight, a = S.d.answer;
-  if (!i) return '<div class="pad"><div class="count"><h3>Not solved yet</h3></div><p style="margin-top:8px">The problem, the raw files and the map are ready. Claude hasn’t worked on this case yet, so there is no insight.</p></div>';
   return `${a ? `<button class="verdict ${a.rows.some(r => r.match === 'no') ? 'mixed' : ''}" data-truth><i class="lamp ${a.rows.some(r => r.match === 'no') ? 'wait' : 'ok'}"></i><span><b>${esc(a.title)}.</b> Checked against ${esc(a.against)}. <u>See the answers</u></span></button>` : ''}<iframe id="page" title="Insight published by Claude" sandbox="allow-same-origin"></iframe>
 ${a ? `<section class="sect" id="truth"><h3>What it really was</h3><p class="mut">Claude never saw this. It comes from ${esc(a.against)}.</p><ul class="rows">${a.rows.map(r => `<li><i class="lamp ${LAMP[r.match]}"></i><div><b>${esc(r.item)}${r.match === 'no' ? ': wrong' : r.match === 'open' ? ': nobody knows yet' : ': right'}</b><dl><dt>Claude</dt><dd>${esc(r.claude)}</dd><dt>Really</dt><dd>${esc(r.record)}</dd></dl>${r.why ? `<p>${esc(r.why)}</p>` : ''}</div></li>`).join('')}</ul><p class="mut" style="margin-top:10px">${esc(a.note)}</p></section>` : ''}
 <details class="more"><summary>${i.numbers.length} numbers were checked again before this page went up</summary><div><p class="mut">Claude has to send a query with every number it writes. The server runs each one, and refuses the page if a number is off.</p><ul class="rows">${i.numbers.map(n => `<li><i class="lamp ok"></i><div><b>${esc(n.says)}</b> ${esc(n.means)}<details class="proof" style="border:0;padding:0"><summary>The data says ${esc(n.found)}</summary><pre>${esc(n.sql)}</pre></details></div></li>`).join('')}</ul></div></details>`;
@@ -282,7 +281,7 @@ const proof = p => p.kind === 'file'
   ? `<div class="proof">${esc(p.says)}<q>${esc(p.quote)}</q><button class="src" data-src="${esc(p.file)}" data-line="${p.line}">${esc(p.file)}, line ${p.line}</button></div>`
   : `<div class="proof">${esc(p.says)}<div class="tbl"><table><tr>${p.columns.map(c => `<th>${esc(c)}</th>`).join('')}</tr>${p.rows.map(r => `<tr>${r.map(c => `<td>${esc(typeof c === 'number' && !Number.isInteger(c) ? +c.toFixed(3) : c)}</td>`).join('')}</tr>`).join('')}</table></div><details><summary>Show the query</summary><pre>${esc(p.sql)}</pre></details></div>`;
 function sideLinks() {
-  return `<div class="pad"><p class="mut">The map comes with the case. At a real plant, its own people would have made it. Here Claude made it beforehand to stand in for theirs, so a few links say “not sure”.</p></div><div style="border-top:1px solid var(--line)">${S.d.links.map(k => {
+  return `<div class="pad">${S.d.insight ? '' : '<div class="count" style="margin-bottom:8px"><h3>Not solved yet</h3></div><p style="margin-bottom:8px">Claude hasn’t worked on this case. These are the links on its map. Click one to see the proof.</p>'}<p class="mut">The map comes with the case. At a real plant, its own people would have made it. Here Claude made it beforehand to stand in for theirs, so a few links say “not sure”.</p></div><div style="border-top:1px solid var(--line)">${S.d.links.map(k => {
     const up = S.pick?.link === k.id;
     return `<div class="card ${up ? 'open' : ''}" id="card-${k.id}"><button data-link="${k.id}" aria-expanded="${up}"><span>${esc(thing(k.source).name)} → ${esc(thing(k.target).name)}</span></button>${up ? `<div class="in"><p>${esc(k.claim)}</p>${k.proof.map(proof).join('')}</div>` : ''}</div>` }).join('')}</div>`;
 }
