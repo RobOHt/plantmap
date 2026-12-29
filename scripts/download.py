@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import io
+import time
 import urllib.request
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
@@ -34,13 +35,35 @@ HEATING_FILES = {
 }
 
 
+def fetch(url: str, headers: dict | None = None, tries: int = 5) -> bytes:
+    """The data sites can be slow, so ask again a few times before giving up."""
+    for n in range(1, tries + 1):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=headers or {}), timeout=60) as r:
+                return r.read()
+        except OSError as e:
+            if n == tries:
+                raise
+            print(f"{e}, trying again ({n} of {tries - 1})", flush=True)
+            time.sleep(3 * n)
+    raise AssertionError
+
+
 class Remote(io.RawIOBase):
     """A file on a web server that can be read in pieces."""
 
     def __init__(self, url: str):
         self.url, self.at = url, 0
-        with urllib.request.urlopen(urllib.request.Request(url, method="HEAD"), timeout=60) as r:
-            self.size = int(r.headers["Content-Length"])
+        # Asking for one byte also tells the full size, as in "bytes 0-0/266814500".
+        for n in range(5):
+            try:
+                with urllib.request.urlopen(urllib.request.Request(url, headers={"Range": "bytes=0-0"}), timeout=60) as r:
+                    self.size = int(r.headers["Content-Range"].split("/")[1])
+                return
+            except OSError:
+                if n == 4:
+                    raise
+                time.sleep(3 * (n + 1))
 
     def readable(self) -> bool:
         return True
@@ -59,9 +82,7 @@ class Remote(io.RawIOBase):
         n = min(len(buffer), self.size - self.at)
         if n <= 0:
             return 0
-        q = urllib.request.Request(self.url, headers={"Range": f"bytes={self.at}-{self.at + n - 1}"})
-        with urllib.request.urlopen(q, timeout=120) as r:
-            data = r.read()
+        data = fetch(self.url, {"Range": f"bytes={self.at}-{self.at + n - 1}"})
         buffer[: len(data)] = data
         self.at += len(data)
         return len(data)
@@ -77,8 +98,7 @@ def save(path: Path, data: bytes) -> None:
 
 def whole(name: str, url: str) -> None:
     if not (RAW / name).exists():
-        with urllib.request.urlopen(url, timeout=300) as r:
-            save(RAW / name, r.read())
+        save(RAW / name, fetch(url))
 
 
 def from_archive(member: str, name: str) -> None:
