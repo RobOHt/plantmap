@@ -20,13 +20,15 @@ TYPES = {".html": "text/html", ".json": "application/json"}
 CLAUDE = """
 (() => { const REPLIES = %s, MARKS = %s, PROBLEMS = %s, mode = localStorage.mode || '', wait = (ms, s) => new Promise((ok, no) => { const t = setTimeout(ok, ms); s?.addEventListener('abort', () => { clearTimeout(t); no({ code: 'cancelled', message: '' }) }) });
 const store = () => JSON.parse(localStorage.store || '{}'); window.asked = [];
-const sample = async (input, o) => { window.asked.push({ input, o: { ...o, onText: !!o.onText } }); await wait(500, o.signal); if (mode === 'refuse') throw { code: 'not_granted', message: '' };
+const sample = async (input, o) => { window.asked.push({ input, o: { ...o, onText: !!o.onText } }); await wait(localStorage.mode === 'slow' ? 3500 : 500, o.signal); if (mode === 'refuse') throw { code: 'not_granted', message: '' };
   const id = Object.keys(REPLIES).find(k => input.includes('THE PROBLEM\\n' + PROBLEMS[k]));
   if (input.startsWith('Mark the work')) { if (localStorage.mode === 'unmarked') throw { code: 'upstream_error', message: '' }; const text = localStorage.mode === 'oddmarks' ? '{"rows":[]}' : MARKS[id]; return { text, truncated: false } }
   const all = mode === 'broken' ? REPLIES[id].slice(0, 700) : mode === 'nasty' ? JSON.stringify({ look: '<img src=x onerror=boom()>' }) + '\\n' + JSON.stringify({ insight: { title: '<script>boom()</script>', answer: '<b>x</b>', findings: [{ name: '<i>n</i>', tone: '"><img src=x onerror=boom()>', text: '<img src=x onerror=boom()>', chart: { recording: 99, from: 'x', signals: ['nope'] } }, { name: 'odd chart', text: 'ok', chart: { recording: 1, from: '2014-11-22 22:00', to: '2014-11-22 21:00', signals: ['P-TPT', 7], mark: { time: 'later', label: '<b>' } } }] } }) : REPLIES[id];
   for (let i = 200; i < all.length; i += 200) { await wait(15, o.signal); o.onText({ text: all.slice(0, i), delta: '' }) } o.onText({ text: all, delta: '' }); return { text: all, truncated: false } };
+// On claude.ai, what the store hands out is frozen.
+const freeze = o => { if (o && typeof o === 'object') { Object.values(o).forEach(freeze); Object.freeze(o) } return o };
 const snap = (docs, cache) => ({ docs, metadata: { fromCache: cache } });
-const db = { collection: path => ({ onSnapshot(next) { setTimeout(() => next(snap([], true)), 5); setTimeout(() => next(snap(Object.entries(store()).filter(([k]) => k.startsWith(path + '/')).map(([k, v]) => ({ id: k.split('/').at(-1), exists: true, data: () => v })), false)), 60) }, doc: id => ({ async set(v) { const s = store(); s[path + '/' + id] = v; localStorage.store = JSON.stringify(s) } }) }) };
+const db = { collection: path => ({ onSnapshot(next) { setTimeout(() => next(snap([], true)), 5); setTimeout(() => next(snap(Object.entries(store()).filter(([k]) => k.startsWith(path + '/')).map(([k, v]) => ({ id: k.split('/').at(-1), exists: true, data: () => freeze(v) })), false)), 60) }, doc: id => ({ async set(v) { const s = store(); s[path + '/' + id] = v; localStorage.store = JSON.stringify(s) } }) }) };
 window.claude = { use: async n => mode === 'outside' ? null : ({ sample, db: mode === 'nostore' ? null : db, user: { id: async () => 'me' } })[n] ?? null } })()
 """
 
@@ -186,10 +188,11 @@ def trouble(b) -> None:
         page.wait_for_selector(".verdict:not(.plain)")
         check(f"{mode}: and then it can be marked", do(page, "mark").count() == 0 and not page.errors)
     # A run from before the marking existed: it gets its marks by itself.
-    page.evaluate("(() => { const s = JSON.parse(localStorage.store); for (const v of Object.values(s)) for (const r of v.runs) delete r.marks; localStorage.store = JSON.stringify(s) })()")
+    page.evaluate("(() => { const s = JSON.parse(localStorage.store); for (const v of Object.values(s)) for (const r of v.runs) delete r.marks; localStorage.store = JSON.stringify(s); localStorage.mode = 'slow' })()")
     page.reload()
-    page.wait_for_selector("#strip:has-text('Checking')")
+    page.wait_for_selector("#strip:has-text('0:02')")
     shot(page, "10-checking")
+    check("a clock shows that the check is running", ":" in page.locator("#check-clock").inner_text())
     page.wait_for_selector(".verdict:not(.plain)")
     check("an older run is marked by itself", "Right." in page.locator(".verdict").inner_text() and "Where the flow stopped: right" in page.locator("#truth").inner_text() and page.locator("#strip").count() == 0)
     page.wait_for_timeout(300)
@@ -197,6 +200,7 @@ def trouble(b) -> None:
     page.wait_for_selector(".verdict:not(.plain)")
     page.wait_for_timeout(800)
     check("and only once", page.evaluate("window.asked.length") == 0)
+    check("the marks are saved", all(r.get("marks") for v in json.loads(page.evaluate("localStorage.store")).values() for r in v["runs"]))
     page = start(b, mode="nostore")
     go(page, "lathe")
     do(page, "unsolve").click()

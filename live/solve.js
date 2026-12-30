@@ -6,7 +6,7 @@ window.PLANTMAP_LIVE = app => {
 
   /* ---- what is solved, and by which run ---- */
   const mem = Object.fromEntries(INDEX.map(c => [c.id, { recorded: c.state === 'solved', shown: c.state === 'solved' ? 'recorded' : null, runs: [], touched: false }]));
-  const checks = {}; // marking of a finding that has no marks yet: 'busy' or 'failed', by run
+  const checks = {}; // marking of a finding that has no marks yet: the time it began, or 'failed', by run
   const now = {}; // runs in progress or stopped, by case
   const KEEP = 8;
   let col = null, confirmed, kept = null; const first = new Promise(r => { confirmed = r });
@@ -19,8 +19,8 @@ window.PLANTMAP_LIVE = app => {
     col = db.collection('data/users/' + me);
     col.onSnapshot(snap => {
       for (const doc of snap.docs) {
-        const m = mem[doc.id], was = doc.data(); if (!m || !was) continue;
-        const all = new Map([...(was.runs || []), ...m.runs].map(r => [r.id, r])); m.runs = [...all.values()].sort((a, b) => a.at - b.at).slice(-KEEP);
+        const m = mem[doc.id], was = JSON.parse(JSON.stringify(doc.data() ?? null)); if (!m || !was) continue; // a copy, because the store hands out frozen data
+        const all = new Map(m.runs.map(r => [r.id, r])); for (const r of was.runs || []) { const mine = all.get(r.id); if (!mine) all.set(r.id, r); else mine.marks ??= r.marks } m.runs = [...all.values()].sort((a, b) => a.at - b.at).slice(-KEEP);
         const shown = m.touched ? m.shown : was.shown ?? null;
         if (shown === m.shown || (shown && shown !== 'recorded' && !all.has(shown))) continue;
         m.shown = shown; app.drawCases(); if (S.id === doc.id && S.d) app.open(doc.id);
@@ -221,7 +221,7 @@ ${steps([], -1)}${kept === false && window.claude ? '<p class="mut">New solution
   }
   const since = r => { const s = Math.floor((Date.now() - r.begin) / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` };
   function draw() { if (S.d && S.tab === 'solve') { const box = $('sheet'), low = box.scrollHeight - box.scrollTop - box.clientHeight < 60; app.drawSide(); if (low && now[S.id]?.busy) box.scrollTop = box.scrollHeight } }
-  setInterval(() => { const r = now[S.id], c = $('clock'); if (r?.busy && c) c.textContent = since(r) }, 1000);
+  setInterval(() => { const r = now[S.id], c = $('clock'); if (r?.busy && c) c.textContent = since(r); if ($('check-clock') && checks[S.d.live?.id] > 0) $('strip').outerHTML = strip(S.d.live) }, 1000);
 
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-do]'); if (!b) return; const id = S.id, what = b.dataset.do;
@@ -234,9 +234,9 @@ ${steps([], -1)}${kept === false && window.claude ? '<p class="mut">New solution
   // A finding without marks, because the marking failed or the run is older than the marking, gets them as soon as it is on screen.
   // It is tried once by itself, and after that only when the viewer asks.
   const strip = run => checks[run.id] === 'failed' ? '<button class="verdict plain" id="strip" data-do="mark"><i class="lamp"></i><span><b>Not checked yet.</b> Claude didn’t answer. <u>Try again</u></span></button>'
-    : '<div class="verdict plain" id="strip" role="status"><i class="lamp wait"></i><span><b>Checking the answer…</b> A second Claude compares it with the real one.</span></div>';
+    : `<div class="verdict plain" id="strip"><i class="lamp wait"></i><span><b>Checking the answer…</b> <span id="check-clock">${since({ begin: checks[run.id] })}</span><br>${Date.now() - checks[run.id] > 45000 ? 'This is taking long. If claude.ai asks for permission, say yes.' : 'A second Claude compares it with the real one.'}</span></div>`;
   async function again(id, run) {
-    if (checks[run.id] === 'busy') return; checks[run.id] = 'busy';
+    if (checks[run.id] > 0) return; checks[run.id] = Date.now();
     const put = () => { const e = $('strip'); if (S.d?.live === run && e) e.outerHTML = run.marks ? app.verdict(S.d.answer) : strip(run) }; put();
     const sample = await use('sample'), marks = sample && await mark(id, cases[id], run.insight, sample);
     if (marks) { run.marks = marks; delete checks[run.id]; save(id) } else checks[run.id] = 'failed';
