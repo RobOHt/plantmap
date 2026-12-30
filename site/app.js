@@ -10,6 +10,8 @@ const cases = window.PLANTMAP || {};
 const load = async id => cases[id] ??= await (await fetch(`data/${id}.json`)).json();
 const S = { id: '', d: null, view: 0, t: 0, pick: null, tab: '', file: '', aim: 0, timer: 0 };
 
+// Only on claude.ai: solving a case live. Everywhere else this is null and nothing changes.
+const live = window.PLANTMAP_LIVE ? window.PLANTMAP_LIVE({ S, esc, INDEX, load, clock: (t, u) => clock(t, u), ticks: (...a) => ticks(...a), open: id => open(id), drawCases: () => drawCases(), drawSide: () => drawSide(), point: (...a) => point(...a) }) : null;
 const thing = id => S.d.things.find(t => t.id === id);
 const model = m => ({ 'claude-opus-5-6': 'Claude Opus 5.6', 'claude-sonnet-5-6': 'Claude Sonnet 5.6', 'claude-haiku-5-5': 'Claude Haiku 5.5' })[m] || m;
 const dark = () => root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme:dark)').matches;
@@ -17,11 +19,11 @@ const dark = () => root.dataset.theme ? root.dataset.theme === 'dark' : matchMed
 /* ---- time and numbers. Dates are the plant's own clock, kept as UTC so nothing shifts. ---- */
 const D = t => new Date(t * 1000), two = n => String(n).padStart(2, '0');
 const MON = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
-const clock = t => { if (S.v.unit === 's') return t.toFixed(1) + ' s'; const d = D(t); return `${d.getUTCDate()} ${MON[d.getUTCMonth()]} ${d.getUTCFullYear()}, ${two(d.getUTCHours())}:${two(d.getUTCMinutes())}` };
+const clock = (t, unit = S.v.unit) => { if (unit === 's') return t.toFixed(1) + ' s'; const d = D(t); return `${d.getUTCDate()} ${MON[d.getUTCMonth()]} ${d.getUTCFullYear()}, ${two(d.getUTCHours())}:${two(d.getUTCMinutes())}` };
 const fmt = v => { if (v == null) return ''; const a = Math.abs(v), n = a >= 100 ? 0 : a >= 10 ? 1 : 2, r = +v.toFixed(n); return a >= 1000 ? Math.round(v).toLocaleString('en-US') : (Object.is(r, -0) ? 0 : r).toFixed(n) };
-function ticks(a, b, want) {
+function ticks(a, b, want, unit = S.v.unit) {
   const span = b - a, day = 86400, out = [];
-  if (S.v.unit === 's') { const s = [1, 2, 5, 10, 20, 30, 50, 100, 200, 300, 600].find(s => span / s <= want) || 1200; for (let t = Math.ceil(a / s) * s; t <= b; t += s) out.push([t, t + ' s']); return out }
+  if (unit === 's') { const s = [1, 2, 5, 10, 20, 30, 50, 100, 200, 300, 600].find(s => span / s <= want) || 1200; for (let t = Math.ceil(a / s) * s; t <= b; t += s) out.push([t, t + ' s']); return out }
   const s = [600, 1800, 3600, 7200, 10800, 21600, 43200, day, 2 * day, 3 * day, 7 * day, 14 * day].find(s => span / s <= want);
   if (!s) { const d = D(a), every = span / day / 30 > want * 2 ? 3 : span / day / 30 > want ? 2 : 1; for (let y = d.getUTCFullYear(), m = d.getUTCMonth() + 1; ; m++) { const t = Date.UTC(y, m, 1) / 1000; if (t > b) return out; const x = D(t); if (x.getUTCMonth() % every === 0) out.push([t, MON[x.getUTCMonth()] + (x.getUTCMonth() === 0 || !out.length ? ' ' + x.getUTCFullYear() : '')]) } }
   for (let t = Math.ceil(a / s) * s; t <= b; t += s) { const x = D(t); out.push([t, x.getUTCHours() || x.getUTCMinutes() ? `${two(x.getUTCHours())}:${two(x.getUTCMinutes())}` : `${x.getUTCDate()} ${MON[x.getUTCMonth()]}`]) }
@@ -45,14 +47,16 @@ function reading(t) {
 }
 
 /* ---- cases ---- */
+const STATE = { solved: ['ok', 'Solved'], solving: ['wait', 'Solving now'], open: ['', 'Not solved yet'] };
 function drawCases() {
-  $('cases').innerHTML = INDEX.map(c => `<button data-case="${c.id}"${c.id === S.id ? ' aria-current="page"' : ''}><i class="lamp ${c.state === 'solved' ? 'ok' : ''}"></i><b>${esc(c.name)}</b><span>${c.state === 'solved' ? 'Solved' : 'Not solved yet'}</span></button>`).join('');
+  $('cases').innerHTML = INDEX.map(c => { const [lamp, words] = STATE[live ? live.state(c.id) : c.state]; return `<button data-case="${c.id}"${c.id === S.id ? ' aria-current="page"' : ''}><i class="lamp ${lamp}"></i><b>${esc(c.name)}</b><span>${words}</span></button>` }).join('');
 }
 async function open(id) {
   if (!INDEX.some(c => c.id === id)) id = INDEX[0].id;
   stop(); S.id = id; drawCases(); $('work').setAttribute('aria-busy', 'true');
-  const d = await load(id); if (S.id !== id) return;
-  S.d = d; S.pick = null; S.tab = d.insight ? 'insight' : 'links'; S.file = (d.files.find(f => f.cited.length) || d.files[0]).name; S.aim = 0;
+  let d = await load(id); if (S.id !== id) return;
+  if (live) { await live.ready; if (S.id !== id) return; d = live.dress(id, d) }
+  S.d = d; S.pick = null; S.tab = d.insight ? 'insight' : live ? 'solve' : 'links'; S.file = (d.files.find(f => f.cited.length) || d.files[0]).name; S.aim = 0;
   const here = $('cases').querySelector('[aria-current]'), bar = $('cases'); if (here && bar.scrollWidth > bar.clientWidth) bar.scrollLeft = here.offsetLeft - bar.offsetLeft - 40;
   drawJob(); drawFiles(); view(0); drawSide(); $('sheet').scrollTop = 0; $('left').scrollTop = 0; $('work').setAttribute('aria-busy', 'false');
 }
@@ -178,7 +182,7 @@ function drawBlock() {
   $('block').innerHTML = `<div>This map comes with the case</div><div>${S.d.things.length} things, ${S.d.links.length} links</div><div><i class="leg pipe"></i>flow &nbsp; <i class="leg"></i>signal</div>`;
 }
 function drawFace() {
-  const t = S.pick?.thing && thing(S.pick.thing), f = $('face'); f.hidden = !t; if (!t) return;
+  const t = S.pick?.thing && !S.pick.quiet && thing(S.pick.thing), f = $('face'); f.hidden = !t; if (!t) return;
   const p = t.proof[0];
   f.innerHTML = `<button class="close" data-close aria-label="Close">×</button><h3>${esc(t.name)}</h3><p>${esc(t.what)}</p>${t.tag ? `<p class="mut">Signal <code>${esc(t.tag)}</code>${t.unit ? ', in ' + esc(t.unit) : ''}</p>` : '<p class="mut">Has no signal of its own.</p>'}${CODES[t.code] ? `<p class="mut">${esc(t.code)} is the drawing code for ${CODES[t.code]}.</p>` : ''}${p ? `<p class="mut">${p.kind === 'file' ? `From <button class="src" data-src="${esc(p.file)}" data-line="${p.line}">${esc(p.file)}, line ${p.line}</button>` : esc(p.says)}</p>` : ''}`;
 }
@@ -245,16 +249,16 @@ function play() {
 
 /* ---- right side: the finding, the links with their proof, and what Claude did ---- */
 function drawSide() {
-  const tabs = [...(S.d.insight ? [['insight', 'Insight']] : []), ['links', `Links (${S.d.links.length})`], ['log', 'Run log']];
+  const tabs = [...(S.d.insight ? [['insight', 'Insight']] : live ? [['solve', live.state(S.id) === 'solving' ? 'Solving' : 'Solve']] : []), ['links', `Links (${S.d.links.length})`], ['log', 'Run log']];
   $('tabs').innerHTML = tabs.map(([k, s]) => `<button data-tab="${k}" aria-pressed="${k === S.tab}">${s}</button>`).join('');
-  const box = $('sheet'), keep = box.scrollTop; box.innerHTML = { insight: sideInsight, links: sideLinks, log: sideLog }[S.tab](); if (S.tab === 'insight') frame(); else box.scrollTop = keep;
+  const box = $('sheet'), keep = box.scrollTop; box.innerHTML = { insight: sideInsight, solve: live?.side, links: sideLinks, log: sideLog }[S.tab](); if (S.tab === 'insight') frame(); else box.scrollTop = keep;
 }
 const LAMP = { yes: 'ok', no: 'bad', open: '' };
 function sideInsight() {
   const i = S.d.insight, a = S.d.answer;
-  return `${a ? `<button class="verdict ${a.rows.some(r => r.match === 'no') ? 'mixed' : ''}" data-truth><i class="lamp ${a.rows.some(r => r.match === 'no') ? 'wait' : 'ok'}"></i><span><b>${esc(a.title)}.</b> Checked against ${esc(a.against)}. <u>See the answers</u></span></button>` : ''}<iframe id="page" title="Insight published by Claude" sandbox="allow-same-origin"></iframe>
-${a ? `<section class="sect" id="truth"><h3>What it really was</h3><p class="mut">Claude never saw this. It comes from ${esc(a.against)}.</p><ul class="rows">${a.rows.map(r => `<li><i class="lamp ${LAMP[r.match]}"></i><div><b>${esc(r.item)}${r.match === 'no' ? ': wrong' : r.match === 'open' ? ': nobody knows yet' : ': right'}</b><dl><dt>Claude</dt><dd>${esc(r.claude)}</dd><dt>Really</dt><dd>${esc(r.record)}</dd></dl>${r.why ? `<p>${esc(r.why)}</p>` : ''}</div></li>`).join('')}</ul><p class="mut" style="margin-top:10px">${esc(a.note)}</p></section>` : ''}
-<details class="more"><summary>${i.numbers.length} numbers were checked again before this page went up</summary><div><p class="mut">Claude has to send a query with every number it writes. The server runs each one, and refuses the page if a number is off.</p><ul class="rows">${i.numbers.map(n => `<li><i class="lamp ok"></i><div><b>${esc(n.says)}</b> ${esc(n.means)}<details class="proof" style="border:0;padding:0"><summary>The data says ${esc(n.found)}</summary><pre>${esc(n.sql)}</pre></details></div></li>`).join('')}</ul></div></details>`;
+  return `${live ? live.bar() : ''}${a ? `<button class="verdict ${a.rows.some(r => r.match === 'no') ? 'mixed' : ''}" data-truth><i class="lamp ${a.rows.some(r => r.match === 'no') ? 'wait' : 'ok'}"></i><span><b>${esc(a.title)}.</b> Checked against ${esc(a.against)}. <u>See the answers</u></span></button>` : ''}<iframe id="page" title="Insight published by Claude" sandbox="allow-same-origin"></iframe>
+${a ? `<section class="sect" id="truth"><h3>What it really was</h3><p class="mut">Claude never saw this. It comes from ${esc(a.against)}.</p><ul class="rows">${a.rows.map(r => `<li><i class="lamp ${LAMP[r.match]}"></i><div><b>${esc(r.item)}${r.match === 'no' ? ': wrong' : r.match === 'open' ? ': nobody knows yet' : ': right'}</b><dl><dt>Claude</dt><dd>${esc(r.claude)}</dd><dt>Really</dt><dd>${esc(r.record)}</dd></dl>${r.why ? `<p>${esc(r.why)}</p>` : ''}</div></li>`).join('')}</ul><p class="mut" style="margin-top:10px">${esc(a.note)}</p></section>` : ''}${live ? live.truth() : ''}
+${i.numbers ? `<details class="more"><summary>${i.numbers.length} numbers were checked again before this page went up</summary><div><p class="mut">Claude has to send a query with every number it writes. The server runs each one, and refuses the page if a number is off.</p><ul class="rows">${i.numbers.map(n => `<li><i class="lamp ok"></i><div><b>${esc(n.says)}</b> ${esc(n.means)}<details class="proof" style="border:0;padding:0"><summary>The data says ${esc(n.found)}</summary><pre>${esc(n.sql)}</pre></details></div></li>`).join('')}</ul></div></details>` : ''}`;
 }
 function frame() {
   const f = $('page'), i = S.d.insight; if (!f) return;
@@ -281,7 +285,7 @@ const proof = p => p.kind === 'file'
   ? `<div class="proof">${esc(p.says)}<q>${esc(p.quote)}</q><button class="src" data-src="${esc(p.file)}" data-line="${p.line}">${esc(p.file)}, line ${p.line}</button></div>`
   : `<div class="proof">${esc(p.says)}<div class="tbl"><table><tr>${p.columns.map(c => `<th>${esc(c)}</th>`).join('')}</tr>${p.rows.map(r => `<tr>${r.map(c => `<td>${esc(typeof c === 'number' && !Number.isInteger(c) ? +c.toFixed(3) : c)}</td>`).join('')}</tr>`).join('')}</table></div><details><summary>Show the query</summary><pre>${esc(p.sql)}</pre></details></div>`;
 function sideLinks() {
-  return `<div class="pad">${S.d.insight ? '' : '<div class="count" style="margin-bottom:8px"><h3>Not solved yet</h3></div><p style="margin-bottom:8px">Claude hasn’t worked on this case. These are the links on its map. Click one to see the proof.</p>'}<p class="mut">The map comes with the case. At a real plant, its own people would have made it. Here Claude made it beforehand to stand in for theirs, so a few links say “not sure”.</p></div><div style="border-top:1px solid var(--line)">${S.d.links.map(k => {
+  return `<div class="pad">${S.d.insight || live ? '' : '<div class="count" style="margin-bottom:8px"><h3>Not solved yet</h3></div><p style="margin-bottom:8px">Claude hasn’t worked on this case. These are the links on its map. Click one to see the proof.</p>'}<p class="mut">The map comes with the case. At a real plant, its own people would have made it. Here Claude made it beforehand to stand in for theirs, so a few links say “not sure”.</p></div><div style="border-top:1px solid var(--line)">${S.d.links.map(k => {
     const up = S.pick?.link === k.id;
     return `<div class="card ${up ? 'open' : ''}" id="card-${k.id}"><button data-link="${k.id}" aria-expanded="${up}"><span>${esc(thing(k.source).name)} → ${esc(thing(k.target).name)}</span></button>${up ? `<div class="in"><p>${esc(k.claim)}</p>${k.proof.map(proof).join('')}</div>` : ''}</div>` }).join('')}</div>`;
 }
@@ -289,7 +293,7 @@ const refused = n => { const all = n.replace('Not published. ', '').split(/; (?=
 function sideLog() {
   const steps = r => `<p class="mut">${model(r.model)}, ${r.calls} steps in ${r.seconds < 90 ? r.seconds + ' seconds' : (r.seconds / 60).toFixed(1) + ' minutes'}</p><ul class="steps" style="margin-top:12px">${r.steps.map(s => `<li><span class="${s.ok ? '' : 'fail'}">${esc(s.ok ? s.note : s.tool === 'publish_insight' ? 'The server refused the page. ' + refused(s.note) : s.note)}</span><span>${esc(s.tool)}</span></li>`).join('')}</ul>`;
   const solve = S.d.runs.find(r => r.phase === 'investigate'), setup = S.d.runs.find(r => r.phase === 'map');
-  return (solve ? `<section class="sect" style="border-top:0"><h3>How Claude solved it</h3><p class="mut">A recorded run of Claude Code. It could only reach the plant through these tools.</p>${steps(solve)}</section>` : '<div class="pad"><p>Claude hasn’t worked on this case yet.</p></div>')
+  return (S.d.live ? live.log() : solve ? `<section class="sect" style="border-top:0"><h3>How Claude solved it</h3><p class="mut">A recorded run of Claude Code. It could only reach the plant through these tools.</p>${steps(solve)}</section>` : `<div class="pad"><p>${live ? 'This case isn’t solved.' : 'Claude hasn’t worked on this case yet.'}</p></div>`)
     + (setup ? `<details class="more"><summary>Before the case: how the stand-in map was made</summary><div>${steps(setup)}</div></details>` : '');
 }
 
@@ -299,6 +303,8 @@ function choose(pick, tab) {
   S.pick = pick; if (tab) S.tab = tab; drawMap(); drawLanes(); if (tab || S.tab === 'links') drawSide();
   if (pick?.link) { const c = $('card-' + pick.link); if (c && !narrow()) { const b = $('sheet'), r = c.getBoundingClientRect(), q = b.getBoundingClientRect(); if (r.top < q.top || r.bottom > q.bottom) b.scrollTop += r.top - q.top - 12 } }
 }
+// Move the pen and the map to one moment of one signal.
+function point(i, t, id) { if (S.view !== i) view(i); stop(); S.t = t; S.pick = { thing: id, quiet: true }; drawMap(); drawLanes(); move() }
 function source(file, n) { S.file = file; S.aim = n; drawFiles(); if (narrow()) $('files').scrollIntoView({ behavior: 'smooth' }) }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-case],[data-file],[data-src],[data-view],[data-tab],[data-link],[data-thing],[data-close],[data-truth],[data-grow]'); if (!b) { if (e.target.closest('#canvas') && S.pick?.thing) choose(null); return }

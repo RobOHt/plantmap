@@ -1,0 +1,9 @@
+{
+ "water": {"against": "the contest rules and the column that marks the events", "rows": [
+  {"item": "The plant’s own events", "record": "All of them were checks and replacements of sensors, the rules say."},
+  {"item": "The added events", "record": "The organizers added simulated changes in the water. The column marks both kinds in the same way."},
+  {"item": "Longer marks", "record": "On 7, 14 and 22 September and 3 November 2016, for one to four hours each."},
+  {"item": "Short marks", "record": "Mostly about 20 minutes each, in groups: 14 to 16 August, 31 August to 3 September, 16 to 19 September, 24 to 27 September and 6 to 10 October."}]},
+ "well": {"against": "the experts’ label in the original data", "rows": [
+  {"item": "The safety valve deep in the well closed by itself", "record": "Petrobras calls it “spurious closure of the DHSV”, the downhole safety valve. The trouble is marked from 22 November 2014, 22:23."}]}
+}

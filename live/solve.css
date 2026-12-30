@@ -1,0 +1,15 @@
+/* Only in the version on claude.ai: the steps of a live run and the buttons around it. */
+.solve>*+*{margin-top:14px}
+.keys{display:flex;flex-wrap:wrap;gap:10px}.key.go{background:var(--job);color:#14181a;border-color:#14181a;font-size:19px;font-weight:800;padding-inline:26px}
+.oops{border:2px solid var(--alarm);padding:10px 12px}
+.solve>.key{display:block}
+#clock{font:15px var(--mono)}
+.big-steps>li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:0 10px;padding:13px 0 13px 4px;border-top:1px solid var(--line);color:var(--dim)}
+.big-steps>li>.lamp{margin-top:4px}.big-steps>li>div>b{font-size:18px;line-height:1.25}
+.big-steps .done,.big-steps .busy{color:var(--ink)}
+.big-steps ul{margin-top:6px}.big-steps ul li{display:flex;gap:11px;padding:5px 0;line-height:1.32}.big-steps ul .lamp{margin:4px 0 0 3px}
+.past summary{display:inline-flex;align-items:center;cursor:pointer;list-style:none}.past summary::-webkit-details-marker{display:none}
+.past ul{margin-top:8px}.past li button{width:100%;min-height:44px;padding:0 12px;border-top:1px solid var(--line);text-decoration:underline;text-underline-offset:3px}.past li button:hover{background:var(--panel)}
+.solved{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:2px 12px 2px 18px;border-bottom:2px solid var(--line);color:var(--dim)}.solved .key{color:var(--ink)}
+@media(max-width:1099px){.solved .key.small{min-height:44px}}
+@media(prefers-reduced-motion:no-preference){.big-steps .busy>.lamp{animation:blink 1.1s steps(2,jump-none) infinite}@keyframes blink{from{background:#6d7675}to{background:#ffb400}}}

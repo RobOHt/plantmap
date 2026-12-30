@@ -2,6 +2,7 @@
 
 dist/index.html + dist/data/*.json   for hosting
 dist/plantmap.html                   one file with everything inside, opens without a server
+dist/live/                           the version for claude.ai, where Claude can solve a case in the page
 """
 
 from __future__ import annotations
@@ -30,6 +31,25 @@ def inline(text: str) -> str:
     return text.replace("<", "\\u003c").replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
 
 
+RECORDED = "Claude’s runs were recorded, so nothing here is live."
+LIVE = "Three cases come with a recorded solution. Press Unsolve to take it down, and Start solving to have Claude work on a case live, with your own Claude account."
+
+SEARCH = "read what the AI found, checked against the real answer."
+
+
+def live(page: str, css: str, head: str, code: str, text: dict[str, str]) -> None:
+    """The same dashboard plus live/solve.js. It only works inside claude.ai, so it isn't part of the hosted page."""
+    out = DIST / "live"
+    (out / "data").mkdir(parents=True, exist_ok=True)
+    assert RECORDED in page and SEARCH in page and f"<style>{css}</style>" in page
+    page = page.replace(RECORDED, LIVE).replace(SEARCH, f"{SEARCH} Claude can solve a case live, step by step.").replace(f"<style>{css}</style>", f"<style>{css}\n{(ROOT / 'live' / 'solve.css').read_text()}</style>")
+    solve = f"<script>{(ROOT / 'live' / 'solve.js').read_text()}</script>"
+    (out / "index.html").write_text(page.replace("<!--DATA-->", head + solve).replace('<script src="app.js"></script>', code))
+    for c, t in text.items():
+        (out / "data" / f"{c}.json").write_text(t)
+    (out / "data" / "truth.json").write_text((ROOT / "live" / "truth.json").read_text())
+
+
 def main() -> None:
     (DIST / "data").mkdir(parents=True, exist_ok=True)
     with ThreadPoolExecutor(5) as pool:
@@ -46,6 +66,7 @@ def main() -> None:
         (DIST / "data" / f"{c}.json").write_text(t)
     everything = head + "<script>window.PLANTMAP={" + ",".join(f'"{c}":{inline(t)}' for c, t in text.items()) + "}</script>"
     (DIST / "plantmap.html").write_text(page.replace("<!--DATA-->", everything).replace('<script src="app.js"></script>', code))
+    live(page, css, head, code, text)
     for p in sorted(DIST.rglob("*.*")):
         print(f"{p.relative_to(DIST)}  {p.stat().st_size / 1024:.0f} KB")
 

@@ -69,6 +69,8 @@ uv run pytest                                          # the server, the checks 
 uv run --with playwright python tests/browser_check.py # clicks through the page in a browser
 ```
 
+`build_site.py` also writes `dist/live/`, a version that only works as an artifact on claude.ai. There a case can be solved live in the page, through the viewer's own Claude account. That run is simpler than the recorded ones: Claude gets the signals as averages over short slices of time instead of asking the server, and nobody checks its numbers. The code is in `live/`, and `tests/live_check.py` tests it with recorded replies.
+
 ## Limits
 
 - The dashboard replays recorded runs. It isn't connected to a live plant, and there is no live OPC UA source yet.
