@@ -11,7 +11,7 @@ const load = async id => cases[id] ??= await (await fetch(`data/${id}.json`)).js
 const S = { id: '', d: null, view: 0, t: 0, pick: null, tab: '', file: '', aim: 0, timer: 0 };
 
 // Only on claude.ai: solving a case live. Everywhere else this is null and nothing changes.
-const live = window.PLANTMAP_LIVE ? window.PLANTMAP_LIVE({ S, esc, INDEX, cases, load, clock: (t, u) => clock(t, u), ticks: (...a) => ticks(...a), open: id => open(id), drawCases: () => drawCases(), drawSide: () => drawSide(), point: (...a) => point(...a) }) : null;
+const live = window.PLANTMAP_LIVE ? window.PLANTMAP_LIVE({ S, esc, INDEX, cases, load, clock: (t, u) => clock(t, u), ticks: (...a) => ticks(...a), open: id => open(id), drawCases: () => drawCases(), drawSide: () => drawSide(), point: (...a) => point(...a), verdict: a => verdict(a), truth: a => truth(a) }) : null;
 const thing = id => S.d.things.find(t => t.id === id);
 const model = m => ({ 'claude-opus-5-6': 'Claude Opus 5.6', 'claude-sonnet-5-6': 'Claude Sonnet 5.6', 'claude-haiku-5-5': 'Claude Haiku 5.5' })[m] || m;
 const dark = () => root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme:dark)').matches;
@@ -255,10 +255,12 @@ function drawSide() {
 }
 const LAMP = { yes: 'ok', no: 'bad', missed: 'bad', open: '' }, SAYS = { yes: 'right', no: 'wrong', missed: 'not found', open: 'nobody knows yet' };
 const off = r => r.match === 'no' || r.match === 'missed';
+const verdict = a => `<button class="verdict ${a.rows.some(off) ? 'mixed' : ''}" data-truth><i class="lamp ${a.rows.some(off) ? 'wait' : 'ok'}"></i><span><b>${esc(a.title)}.</b> Checked against ${esc(a.against)}. <u>See the answers</u></span></button>`;
+const truth = a => `<section class="sect" id="truth"><h3>What it really was</h3><p class="mut">Claude never saw this. It comes from ${esc(a.against)}.</p><ul class="rows">${a.rows.map(r => `<li><i class="lamp ${LAMP[r.match]}"></i><div><b>${esc(r.item)}: ${SAYS[r.match]}</b><dl><dt>Claude</dt><dd>${esc(r.claude)}</dd><dt>Really</dt><dd>${esc(r.record)}</dd></dl>${r.why ? `<p>${esc(r.why)}</p>` : ''}</div></li>`).join('')}</ul><p class="mut" style="margin-top:10px">${esc(a.note)}</p></section>`;
 function sideInsight() {
   const i = S.d.insight, a = S.d.answer;
-  return `${live ? live.bar() : ''}${a ? `<button class="verdict ${a.rows.some(off) ? 'mixed' : ''}" data-truth><i class="lamp ${a.rows.some(off) ? 'wait' : 'ok'}"></i><span><b>${esc(a.title)}.</b> Checked against ${esc(a.against)}. <u>See the answers</u></span></button>` : ''}<iframe id="page" title="Insight published by Claude" sandbox="allow-same-origin"></iframe>
-${a ? `<section class="sect" id="truth"><h3>What it really was</h3><p class="mut">Claude never saw this. It comes from ${esc(a.against)}.</p><ul class="rows">${a.rows.map(r => `<li><i class="lamp ${LAMP[r.match]}"></i><div><b>${esc(r.item)}: ${SAYS[r.match]}</b><dl><dt>Claude</dt><dd>${esc(r.claude)}</dd><dt>Really</dt><dd>${esc(r.record)}</dd></dl>${r.why ? `<p>${esc(r.why)}</p>` : ''}</div></li>`).join('')}</ul><p class="mut" style="margin-top:10px">${esc(a.note)}</p></section>` : ''}${live ? live.truth() : ''}
+  return `${live ? live.bar() : ''}${a ? verdict(a) : ''}<iframe id="page" title="Insight published by Claude" sandbox="allow-same-origin"></iframe>
+${a ? truth(a) : ''}${live ? live.truth() : ''}
 ${i.numbers ? `<details class="more"><summary>${i.numbers.length} numbers were checked again before this page went up</summary><div><p class="mut">Claude has to send a query with every number it writes. The server runs each one, and refuses the page if a number is off.</p><ul class="rows">${i.numbers.map(n => `<li><i class="lamp ok"></i><div><b>${esc(n.says)}</b> ${esc(n.means)}<details class="proof" style="border:0;padding:0"><summary>The data says ${esc(n.found)}</summary><pre>${esc(n.sql)}</pre></details></div></li>`).join('')}</ul></div></details>` : ''}`;
 }
 function frame() {

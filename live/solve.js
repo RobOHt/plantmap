@@ -6,6 +6,7 @@ window.PLANTMAP_LIVE = app => {
 
   /* ---- what is solved, and by which run ---- */
   const mem = Object.fromEntries(INDEX.map(c => [c.id, { recorded: c.state === 'solved', shown: c.state === 'solved' ? 'recorded' : null, runs: [], touched: false }]));
+  const checks = {}; // marking of a finding that has no marks yet: 'busy' or 'failed', by run
   const now = {}; // runs in progress or stopped, by case
   const KEEP = 8;
   let col = null, confirmed, kept = null; const first = new Promise(r => { confirmed = r });
@@ -40,6 +41,7 @@ window.PLANTMAP_LIVE = app => {
     const views = full.map((v, i) => { const mine = (run?.insight.findings || []).map(f => f.chart).filter(c => c?.view === i + 1); return { ...v, marks: mine.filter(c => c.mark).map(c => ({ t: c.mark.t, label: c.mark.label })).sort((a, b) => a.t - b.t), lead: [...new Set(mine.flatMap(c => c.signals))] } });
     const bare = { ...d, views, insight: null, answer: null, runs: d.runs.filter(r => r.phase === 'map') };
     if (!run) return bare;
+    if (!run.marks && !checks[run.id] && key(id, d)) again(id, run);
     return { ...bare, live: run, insight: { title: run.insight.title, get html() { return page(bare, run.insight) } }, answer: run.marks ? marked(key(id, d), run.marks) : null, truth: run.marks ? null : key(id, d) };
   }
   // The real answer: what the recorded run was marked against, or what live/truth.json holds for a case without one.
@@ -187,7 +189,7 @@ Give exactly ${k.rows.length} row${k.rows.length > 1 ? 's' : ''}, in the same or
       found ??= parse(got.text.slice(got.text.indexOf('{"insight"'), got.text.lastIndexOf('}') + 1))?.insight;
       const insight = tidy(d, found); if (!insight) throw { code: 'odd' };
       const run = { id: 'run-' + r.begin, at: r.begin, seconds: Math.round((Date.now() - r.begin) / 1000), notes: r.notes, insight };
-      r.stage = 4; draw(); run.marks = await mark(id, cases[id], insight, sample, ctl.signal); r.busy = false;
+      r.stage = 4; draw(); run.marks = await mark(id, cases[id], insight, sample, ctl.signal); if (!run.marks) checks[run.id] = 'failed'; r.busy = false;
       mem[id].runs = [...mem[id].runs, run].slice(-KEEP); show(id, run.id);
     } catch (e) {
       r.busy = false; if (e?.code === 'cancelled') delete now[id]; else { r.error = WHY[e?.code] || 'Something went wrong on the way to Claude. Try again.'; if (!e?.code) console.error(e) }
@@ -225,15 +227,20 @@ ${steps([], -1)}${kept === false && window.claude ? '<p class="mut">New solution
     const b = e.target.closest('[data-do]'); if (!b) return; const id = S.id, what = b.dataset.do;
     if (what === 'solve') solve(id);
     else if (what === 'stop') now[id]?.ctl.abort();
-    else if (what === 'mark') again(id, b);
+    else if (what === 'mark') again(id, S.d.live);
     else if (what === 'unsolve') show(id, null);
     else if (what === 'old') truths().then(() => show(id, b.dataset.run));
   });
-  // For a finding that has no marks yet, because the marking failed or the run is older than the marking.
-  async function again(id, b) {
-    const run = S.d.live, sample = (b.disabled = true, b.textContent = 'Checking…', await use('sample')), marks = sample && await mark(id, cases[id], run.insight, sample);
-    if (marks) { run.marks = marks; save(id) }
-    if (S.d.live !== run) return; if (marks) app.open(id); else { b.disabled = false; b.textContent = 'Didn’t work. Try again' }
+  // A finding without marks, because the marking failed or the run is older than the marking, gets them as soon as it is on screen.
+  // It is tried once by itself, and after that only when the viewer asks.
+  const strip = run => checks[run.id] === 'failed' ? '<button class="verdict plain" id="strip" data-do="mark"><i class="lamp"></i><span><b>Not checked yet.</b> Claude didn’t answer. <u>Try again</u></span></button>'
+    : '<div class="verdict plain" id="strip" role="status"><i class="lamp wait"></i><span><b>Checking the answer…</b> A second Claude compares it with the real one.</span></div>';
+  async function again(id, run) {
+    if (checks[run.id] === 'busy') return; checks[run.id] = 'busy';
+    const put = () => { const e = $('strip'); if (S.d?.live === run && e) e.outerHTML = run.marks ? app.verdict(S.d.answer) : strip(run) }; put();
+    const sample = await use('sample'), marks = sample && await mark(id, cases[id], run.insight, sample);
+    if (marks) { run.marks = marks; delete checks[run.id]; save(id) } else checks[run.id] = 'failed';
+    if (S.d?.live !== run) return; if (marks) { S.d.answer = marked(key(id, cases[id]), marks); S.d.truth = null; const e = $('truth'); if (e) e.outerHTML = app.truth(S.d.answer) } put();
   }
   $('mid').addEventListener('pointerdown', () => { if (now[S.id]) now[S.id].follow = false }, true);
 
@@ -241,7 +248,7 @@ ${steps([], -1)}${kept === false && window.claude ? '<p class="mut">New solution
   return {
     state, dress, side,
     // Above a finding: which run it came from, and the way back.
-    bar: () => `<div class="solved"><span>${esc(S.d.live ? label({ when: S.d.live.at }) : 'Recorded run')}</span>${S.d.truth ? '<button class="key small" data-do="mark">Check the answer</button>' : ''}<button class="key small" data-do="unsolve">Unsolve</button></div>`,
+    bar: () => `<div class="solved"><span>${esc(S.d.live ? label({ when: S.d.live.at }) : 'Recorded run')}</span><button class="key small" data-do="unsolve">Unsolve</button></div>${S.d.truth ? strip(S.d.live) : ''}`,
     truth: () => { const t = S.d.truth; return t ? `<section class="sect" id="truth"><h3>What it really was</h3><p class="mut">Claude never saw this. It comes from ${esc(t.against)}.</p><ul class="rows">${t.rows.map(r => `<li><i class="lamp"></i><div><b>${esc(r.item)}</b><p>${esc(r.record)}</p></div></li>`).join('')}</ul></section>` : '' },
     log: () => { const r = S.d.live; return r ? `<section class="sect" style="border-top:0"><h3>How Claude solved it</h3><p class="mut">Live, in ${r.seconds < 90 ? r.seconds + ' seconds' : (r.seconds / 60).toFixed(1) + ' minutes'}. Claude read the signals as averages over short slices of time. ${r.marks ? 'Its answer was marked, but nobody has checked the numbers in it.' : 'Nobody has checked its numbers.'}</p>${steps(r.notes, 5, r.marks ? 5 : 4)}</section>` : '' },
     prompt, exam, key, tidy, grade, ready, // for the test runs outside the page

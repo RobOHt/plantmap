@@ -13,3 +13,5 @@
 .solved span{margin-right:auto}.solved{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:2px 12px 2px 18px;border-bottom:2px solid var(--line);color:var(--dim)}.solved .key{color:var(--ink)}
 @media(max-width:1099px){.solved .key.small{min-height:44px}}
 @media(prefers-reduced-motion:no-preference){.big-steps .busy>.lamp{animation:blink 1.1s steps(2,jump-none) infinite}@keyframes blink{from{background:#6d7675}to{background:#ffb400}}}
+.verdict.plain{background:var(--panel)}
+@media(prefers-reduced-motion:no-preference){.verdict.plain .wait{animation:blink 1.1s steps(2,jump-none) infinite}}
