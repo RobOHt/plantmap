@@ -1,9 +1,76 @@
 {
- "water": {"against": "the contest rules and the column that marks the events", "rows": [
-  {"item": "The plant’s own events", "record": "All of them were checks and replacements of sensors, the rules say."},
-  {"item": "The added events", "record": "The organizers added simulated changes in the water. The column marks both kinds in the same way."},
-  {"item": "Longer marks", "record": "On 7, 14 and 22 September and 3 November 2016, for one to four hours each."},
-  {"item": "Short marks", "record": "Mostly about 20 minutes each, in groups: 14 to 16 August, 31 August to 3 September, 16 to 19 September, 24 to 27 September and 6 to 10 October."}]},
- "well": {"against": "the experts’ label in the original data", "rows": [
-  {"item": "The safety valve deep in the well closed by itself", "record": "Petrobras calls it “spurious closure of the DHSV”, the downhole safety valve. The trouble is marked from 22 November 2014, 22:23."}]}
+ "lathe": {
+  "noun": "causes"
+ },
+ "compressor": {
+  "noun": "leaks on the list",
+  "extra": "Not on the list"
+ },
+ "heating": {
+  "noun": "causes",
+  "how": "DHW means domestic hot water. An actuator is the motor that moves a valve, so naming that valve or its control counts as right. At station 18, saying that the target was turned down to about 10 °C and that no part is broken counts as right, because that is what the technician found and undid."
+ },
+ "water": {
+  "noun": "points",
+  "extra": "Not marked in the data",
+  "against": "the contest rules and the column that marks the events",
+  "how": "A marked event counts as found if the finding names a jump in that period and says that it is, or may be, a sensor check or a change in the water. Blaming the flow for it is wrong, because the rules say that flow changes are not events.",
+  "rows": [
+   {
+    "item": "What some of the jumps are",
+    "record": "Sensor checks. The rules say the plant’s own events were all checks and replacements of sensors."
+   },
+   {
+    "item": "7 September",
+    "record": "Marked as an event, 09:23 to 12:40."
+   },
+   {
+    "item": "14 September",
+    "record": "Marked as an event, 13:37 to 17:49."
+   },
+   {
+    "item": "16 September",
+    "record": "Marked as an event, 12:34 to 12:43."
+   },
+   {
+    "item": "22 September",
+    "record": "Marked as an event, 10:04 to 12:40."
+   },
+   {
+    "item": "3 November",
+    "record": "Marked as an event, 07:22 to 08:38."
+   },
+   {
+    "item": "14 to 16 August",
+    "record": "8 short events marked, about 20 minutes each."
+   },
+   {
+    "item": "31 August to 3 September",
+    "record": "5 short events marked, about 20 minutes each."
+   },
+   {
+    "item": "17 to 19 September",
+    "record": "13 short events marked, about 20 minutes each."
+   },
+   {
+    "item": "24 to 27 September",
+    "record": "14 short events marked, about 20 minutes each."
+   },
+   {
+    "item": "6 to 10 October",
+    "record": "6 short events marked, about 30 minutes each."
+   }
+  ],
+  "wrong": true
+ },
+ "well": {
+  "noun": "causes",
+  "against": "the experts’ label in the original data",
+  "rows": [
+   {
+    "item": "Where the flow stopped",
+    "record": "At the safety valve deep in the well, the downhole valve. It closed by itself, from 22:23 on 22 November 2014."
+   }
+  ]
+ }
 }

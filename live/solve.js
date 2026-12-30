@@ -1,7 +1,7 @@
 /* Only in the version on claude.ai: solve a case live, take a solution down again, bring an old one back.
    The page asks Claude through the viewer's own account. Solutions are kept in the viewer's private part of the page's store. */
 window.PLANTMAP_LIVE = app => {
-  const { S, esc, clock, ticks, INDEX, load } = app, $ = id => document.getElementById(id);
+  const { S, esc, clock, ticks, INDEX, cases, load } = app, $ = id => document.getElementById(id);
   const use = name => window.claude?.use ? window.claude.use(name).catch(() => null) : Promise.resolve(null);
 
   /* ---- what is solved, and by which run ---- */
@@ -40,7 +40,14 @@ window.PLANTMAP_LIVE = app => {
     const views = full.map((v, i) => { const mine = (run?.insight.findings || []).map(f => f.chart).filter(c => c?.view === i + 1); return { ...v, marks: mine.filter(c => c.mark).map(c => ({ t: c.mark.t, label: c.mark.label })).sort((a, b) => a.t - b.t), lead: [...new Set(mine.flatMap(c => c.signals))] } });
     const bare = { ...d, views, insight: null, answer: null, runs: d.runs.filter(r => r.phase === 'map') };
     if (!run) return bare;
-    return { ...bare, live: run, insight: { title: run.insight.title, get html() { return page(bare, run.insight) } }, truth: d.answer ? { against: d.answer.against, rows: d.answer.rows.filter(r => r.match !== 'open') } : truth?.[id] };
+    return { ...bare, live: run, insight: { title: run.insight.title, get html() { return page(bare, run.insight) } }, answer: run.marks ? marked(key(id, d), run.marks) : null, truth: run.marks ? null : key(id, d) };
+  }
+  // The real answer: what the recorded run was marked against, or what live/truth.json holds for a case without one.
+  const key = (id, d) => { const k = truth?.[id]; return k && { ...k, against: k.against || d.answer.against, rows: k.rows || d.answer.rows.filter(r => r.match !== 'open').map(({ item, record }) => ({ item, record })) } };
+  function marked(k, m) {
+    const rows = k.rows.map((r, i) => ({ ...r, ...m.rows[i] })), yes = rows.filter(r => r.match === 'yes').length;
+    if (k.extra && m.extra) rows.push({ item: 'What else Claude named', claude: m.extra, record: k.extra, match: k.wrong ? 'no' : 'open' });
+    return { title: k.rows.length > 1 ? `${yes} of ${k.rows.length} ${k.noun} right` : yes ? 'Right' : 'Wrong', against: k.against, rows, note: 'A second Claude did the marking. It saw the real answer, the first one didn’t.' };
   }
 
   /* ---- the finding as a page. Claude sends plain fields, and everything is escaped here. ---- */
@@ -109,6 +116,41 @@ ${d.files.map(f => { const whole = f.count <= 160; return `${f.name}, ${f.count}
 THE SIGNALS
 ${d.views.map((v, i) => table(v, i + 1)).join('\n\n')}`;
 
+  /* ---- marking: a second, separate question to Claude, with the finding and the real answer ---- */
+  const exam = (d, k, i) => `Mark the work of another Claude. It worked on the problem below without seeing the real answer. Compare its finding with the real answer, row by row.
+
+"yes": the finding gives the same cause, thing or period as its main or most likely answer. Careful words like "probably" are fine. A period is right if its dates overlap the real ones.
+"no": the finding gives something else for this row, or names the right thing only as one of several options.
+"missed": the finding says nothing about this row.
+Only what the finding says counts, not what you think is true. Be strict: if in doubt, it isn't "yes".${k.how ? '\n' + k.how : ''}
+
+THE PROBLEM
+${d.problem}
+${d.find_out}
+
+THE FINDING
+${i.title}
+${i.answer}
+${i.findings.map(f => `- ${f.name}: ${f.text}`).join('\n')}
+What it can't tell: ${i.unsure.join(' ') || 'nothing named'}
+
+THE REAL ANSWER
+${k.rows.map((r, n) => `Row ${n + 1}. ${r.item}: ${r.record}`).join('\n')}
+
+Reply with one JSON object and nothing else:
+{"rows":[{"row":1,"match":"yes" or "no" or "missed","claude":"what the finding says for this row, at most 14 words","why":"for no and missed: the reason, at most 14 words. For yes: empty"}]${k.extra ? ',"extra":"periods the finding names as real that overlap with no row, at most 25 words. Leave out everything that belongs to a row. Empty if there are none"' : ''}}
+Give exactly ${k.rows.length} row${k.rows.length > 1 ? 's' : ''}, in the same order. Use short sentences and everyday words.`;
+  function grade(k, reply) {
+    const o = parse(reply.slice(reply.indexOf('{'), reply.lastIndexOf('}') + 1)), rows = Array.isArray(o?.rows) ? o.rows : [];
+    if (rows.length !== k.rows.length || rows.some((r, i) => +r?.row !== i + 1 || !['yes', 'no', 'missed'].includes(r.match))) return null;
+    return { rows: rows.map(r => ({ match: r.match, claude: (r.match !== 'missed' && text(r.claude, 200)) || 'Said nothing about it', why: r.match === 'no' ? text(r.why, 200) : '' })), extra: text(o.extra, 300) };
+  }
+  // Without marks the finding still stands, and the viewer can ask for them again.
+  async function mark(id, d, insight, sample, signal) {
+    await truths(); const k = key(id, d); if (!k) return null;
+    try { return grade(k, (await sample(exam(d, k, insight), { signal, cache: false, modelTier: 'complex' })).text) } catch (e) { if (!e?.code) console.error(e); return null }
+  }
+
   /* ---- reading the reply, line by line, while it is being written ---- */
   const text = (v, n = 400) => typeof v === 'string' ? v.trim().slice(0, n) : '';
   const signal = (d, v, tag) => v?.lanes.some(l => l.tag === tag) && d.things.some(t => t.tag === tag);
@@ -144,9 +186,9 @@ ${d.views.map((v, i) => table(v, i + 1)).join('\n\n')}`;
       eat(got.text, true); over = true; await pace; if (ctl.signal.aborted) throw { code: 'cancelled' };
       found ??= parse(got.text.slice(got.text.indexOf('{"insight"'), got.text.lastIndexOf('}') + 1))?.insight;
       const insight = tidy(d, found); if (!insight) throw { code: 'odd' };
-      r.stage = 3; draw(); await wait(900); r.busy = false;
       const run = { id: 'run-' + r.begin, at: r.begin, seconds: Math.round((Date.now() - r.begin) / 1000), notes: r.notes, insight };
-      mem[id].runs = [...mem[id].runs, run].slice(-KEEP); await truths(); show(id, run.id);
+      r.stage = 4; draw(); run.marks = await mark(id, cases[id], insight, sample, ctl.signal); r.busy = false;
+      mem[id].runs = [...mem[id].runs, run].slice(-KEEP); show(id, run.id);
     } catch (e) {
       r.busy = false; if (e?.code === 'cancelled') delete now[id]; else { r.error = WHY[e?.code] || 'Something went wrong on the way to Claude. Try again.'; if (!e?.code) console.error(e) }
       app.drawCases(); if (S.id === id) app.drawSide();
@@ -162,9 +204,9 @@ ${d.views.map((v, i) => table(v, i + 1)).join('\n\n')}`;
   }
 
   /* ---- the right side while a case is open ---- */
-  const STEPS = ['Read the problem, the files and the map', 'Look for what stands out', 'Test the possible causes', 'Write the finding'];
+  const STEPS = ['Read the problem, the files and the map', 'Look for what stands out', 'Test the possible causes', 'Write the finding', 'Check it against the real answer'];
   const line = n => n.stage === 2 ? `<li><i class="lamp ${HOLDS[n.holds][0]}"></i><div><b>${esc(n.text)}</b> <span class="mut">${HOLDS[n.holds][1]}.</span> ${esc(n.why)}</div></li>` : `<li><div>${esc(n.text)}${n.at ? ` <span class="mut">${esc(n.at)}</span>` : ''}</div></li>`;
-  const steps = (notes, stage) => `<ol class="big-steps">${STEPS.map((s, i) => `<li class="${i < stage ? 'done' : i === stage ? 'busy' : ''}"${i === stage ? ' aria-current="step"' : ''}><i class="lamp ${i < stage ? 'ok' : i === stage ? 'wait' : ''}"></i><div><b>${s}</b>${notes.some(n => n.stage === i) ? `<ul>${notes.filter(n => n.stage === i).map(line).join('')}</ul>` : i === stage && i ? '<p class="mut">Claude is thinking…</p>' : ''}</div></li>`).join('')}</ol>`;
+  const steps = (notes, stage, many = STEPS.length) => `<ol class="big-steps">${STEPS.slice(0, many).map((s, i) => `<li class="${i < stage ? 'done' : i === stage ? 'busy' : ''}"${i === stage ? ' aria-current="step"' : ''}><i class="lamp ${i < stage ? 'ok' : i === stage ? 'wait' : ''}"></i><div><b>${s}</b>${notes.some(n => n.stage === i) ? `<ul>${notes.filter(n => n.stage === i).map(line).join('')}</ul>` : i === stage && i ? `<p class="mut">${i === 4 ? 'A second Claude is marking it…' : 'Claude is thinking…'}</p>` : ''}</div></li>`).join('')}</ol>`;
   const date = at => { const d = new Date(at); return `${d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}, ${d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}` };
   const label = o => o.when ? `Live run from ${date(o.when)}` : 'Recorded run';
   function side() {
@@ -183,18 +225,25 @@ ${steps([], -1)}${kept === false && window.claude ? '<p class="mut">New solution
     const b = e.target.closest('[data-do]'); if (!b) return; const id = S.id, what = b.dataset.do;
     if (what === 'solve') solve(id);
     else if (what === 'stop') now[id]?.ctl.abort();
+    else if (what === 'mark') again(id, b);
     else if (what === 'unsolve') show(id, null);
     else if (what === 'old') truths().then(() => show(id, b.dataset.run));
   });
+  // For a finding that has no marks yet, because the marking failed or the run is older than the marking.
+  async function again(id, b) {
+    const run = S.d.live, sample = (b.disabled = true, b.textContent = 'Checking…', await use('sample')), marks = sample && await mark(id, cases[id], run.insight, sample);
+    if (marks) { run.marks = marks; save(id) }
+    if (S.d.live !== run) return; if (marks) app.open(id); else { b.disabled = false; b.textContent = 'Didn’t work. Try again' }
+  }
   $('mid').addEventListener('pointerdown', () => { if (now[S.id]) now[S.id].follow = false }, true);
 
   const ready = truths();
   return {
-    state, dress, side, ready,
+    state, dress, side,
     // Above a finding: which run it came from, and the way back.
-    bar: () => `<div class="solved"><span>${esc(S.d.live ? label({ when: S.d.live.at }) : 'Recorded run')}</span><button class="key small" data-do="unsolve">Unsolve</button></div>`,
-    truth: () => { const t = S.d.truth; return t ? `<section class="sect" id="truth"><h3>What it really was</h3><p class="mut">Claude never saw this. It comes from ${esc(t.against)}. Compare it with the finding above.</p><ul class="rows">${t.rows.map(r => `<li><i class="lamp"></i><div><b>${esc(r.item)}</b><p>${esc(r.record)}</p></div></li>`).join('')}</ul></section>` : '' },
-    log: () => { const r = S.d.live; return r ? `<section class="sect" style="border-top:0"><h3>How Claude solved it</h3><p class="mut">Live, in ${r.seconds < 90 ? r.seconds + ' seconds' : (r.seconds / 60).toFixed(1) + ' minutes'}. Claude read the signals as averages over short slices of time. Nobody has checked its numbers.</p>${steps(r.notes, 4)}</section>` : '' },
-    prompt, // for the test run outside the page
+    bar: () => `<div class="solved"><span>${esc(S.d.live ? label({ when: S.d.live.at }) : 'Recorded run')}</span>${S.d.truth ? '<button class="key small" data-do="mark">Check the answer</button>' : ''}<button class="key small" data-do="unsolve">Unsolve</button></div>`,
+    truth: () => { const t = S.d.truth; return t ? `<section class="sect" id="truth"><h3>What it really was</h3><p class="mut">Claude never saw this. It comes from ${esc(t.against)}.</p><ul class="rows">${t.rows.map(r => `<li><i class="lamp"></i><div><b>${esc(r.item)}</b><p>${esc(r.record)}</p></div></li>`).join('')}</ul></section>` : '' },
+    log: () => { const r = S.d.live; return r ? `<section class="sect" style="border-top:0"><h3>How Claude solved it</h3><p class="mut">Live, in ${r.seconds < 90 ? r.seconds + ' seconds' : (r.seconds / 60).toFixed(1) + ' minutes'}. Claude read the signals as averages over short slices of time. ${r.marks ? 'Its answer was marked, but nobody has checked the numbers in it.' : 'Nobody has checked its numbers.'}</p>${steps(r.notes, 5, r.marks ? 5 : 4)}</section>` : '' },
+    prompt, exam, key, tidy, grade, ready, // for the test runs outside the page
   };
 };

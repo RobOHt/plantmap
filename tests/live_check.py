@@ -11,16 +11,19 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE, OUT = ROOT / "dist" / "live", Path(sys.argv[1]) if len(sys.argv) > 1 else None
+MARKS = {p.stem: p.read_text() for p in (ROOT / "tests" / "live_replies").glob("*.marks")}
 PROBLEMS = {p.stem: json.loads(p.read_text())["problem"] for p in (SITE / "data").glob("*.json") if p.stem != "truth"}
 REPLIES = {p.stem: p.read_text() for p in (ROOT / "tests" / "live_replies").glob("*.txt")}
 TYPES = {".html": "text/html", ".json": "application/json"}
 
 # What the page can see of claude.ai: use("sample"), use("db") and use("user"). The store survives a reload.
 CLAUDE = """
-(() => { const REPLIES = %s, mode = localStorage.mode || '', wait = (ms, s) => new Promise((ok, no) => { const t = setTimeout(ok, ms); s?.addEventListener('abort', () => { clearTimeout(t); no({ code: 'cancelled', message: '' }) }) });
+(() => { const REPLIES = %s, MARKS = %s, PROBLEMS = %s, mode = localStorage.mode || '', wait = (ms, s) => new Promise((ok, no) => { const t = setTimeout(ok, ms); s?.addEventListener('abort', () => { clearTimeout(t); no({ code: 'cancelled', message: '' }) }) });
 const store = () => JSON.parse(localStorage.store || '{}'); window.asked = [];
 const sample = async (input, o) => { window.asked.push({ input, o: { ...o, onText: !!o.onText } }); await wait(500, o.signal); if (mode === 'refuse') throw { code: 'not_granted', message: '' };
-  const id = Object.keys(REPLIES).find(k => input.includes('THE PROBLEM\\n' + %s[k])), all = mode === 'broken' ? REPLIES[id].slice(0, 700) : mode === 'nasty' ? JSON.stringify({ look: '<img src=x onerror=boom()>' }) + '\\n' + JSON.stringify({ insight: { title: '<script>boom()</script>', answer: '<b>x</b>', findings: [{ name: '<i>n</i>', tone: '"><img src=x onerror=boom()>', text: '<img src=x onerror=boom()>', chart: { recording: 99, from: 'x', signals: ['nope'] } }, { name: 'odd chart', text: 'ok', chart: { recording: 1, from: '2014-11-22 22:00', to: '2014-11-22 21:00', signals: ['P-TPT', 7], mark: { time: 'later', label: '<b>' } } }] } }) : REPLIES[id];
+  const id = Object.keys(REPLIES).find(k => input.includes('THE PROBLEM\\n' + PROBLEMS[k]));
+  if (input.startsWith('Mark the work')) { if (localStorage.mode === 'unmarked') throw { code: 'upstream_error', message: '' }; const text = localStorage.mode === 'oddmarks' ? '{"rows":[]}' : MARKS[id]; return { text, truncated: false } }
+  const all = mode === 'broken' ? REPLIES[id].slice(0, 700) : mode === 'nasty' ? JSON.stringify({ look: '<img src=x onerror=boom()>' }) + '\\n' + JSON.stringify({ insight: { title: '<script>boom()</script>', answer: '<b>x</b>', findings: [{ name: '<i>n</i>', tone: '"><img src=x onerror=boom()>', text: '<img src=x onerror=boom()>', chart: { recording: 99, from: 'x', signals: ['nope'] } }, { name: 'odd chart', text: 'ok', chart: { recording: 1, from: '2014-11-22 22:00', to: '2014-11-22 21:00', signals: ['P-TPT', 7], mark: { time: 'later', label: '<b>' } } }] } }) : REPLIES[id];
   for (let i = 200; i < all.length; i += 200) { await wait(15, o.signal); o.onText({ text: all.slice(0, i), delta: '' }) } o.onText({ text: all, delta: '' }); return { text: all, truncated: false } };
 const snap = (docs, cache) => ({ docs, metadata: { fromCache: cache } });
 const db = { collection: path => ({ onSnapshot(next) { setTimeout(() => next(snap([], true)), 5); setTimeout(() => next(snap(Object.entries(store()).filter(([k]) => k.startsWith(path + '/')).map(([k, v]) => ({ id: k.split('/').at(-1), exists: true, data: () => v })), false)), 60) }, doc: id => ({ async set(v) { const s = store(); s[path + '/' + id] = v; localStorage.store = JSON.stringify(s) } }) }) };
@@ -45,8 +48,9 @@ def start(b, size=(1440, 900), scheme="light", mode="", **more):
     ctx = b.new_context(viewport={"width": size[0], "height": size[1]}, color_scheme=scheme, **more)
     ctx.route("**/*", serve)
     ctx.add_init_script(f"if (!localStorage.mode) localStorage.mode = '{mode}'; window.boom = () => {{ window.hacked = true }}")
-    ctx.add_init_script(CLAUDE % (json.dumps(REPLIES), json.dumps(PROBLEMS)))
+    ctx.add_init_script(CLAUDE % (json.dumps(REPLIES), json.dumps(MARKS), json.dumps(PROBLEMS)))
     page = ctx.new_page()
+    page.set_default_timeout(15000)
     page.errors = []
     page.on("pageerror", lambda e: page.errors.append(str(e)))
     return page
@@ -88,17 +92,18 @@ def whole_way(b) -> None:
     check("then it counts as solved", tab(page, "well") == "Solved")
     f = page.frame_locator("#page")
     check("the finding is on the page, with charts", "inside the well" in f.locator("h1").inner_text() and f.locator("figure.chart path").count() >= 4)
-    check("the real answer is there to compare", "closed by itself" in page.locator("#truth").inner_text())
+    check("the answer is marked", "Right. Checked against the experts" in page.locator(".verdict").inner_text() and "Where the flow stopped: right" in page.locator("#truth").inner_text())
     check("a mark sits at the top of its chart", f.locator(".mark em").first.evaluate("e => e.getBoundingClientRect().bottom <= e.closest('.lanes').querySelector('.lane').getBoundingClientRect().top + 4"))
     check("the signals carry its marks", page.locator("#lanes .mk").count() >= 1)
     shot(page, "4-solved")
     sent = page.evaluate("window.asked[0]")
-    check("the answer never goes to Claude", not [w for w in ("spurious", "Petrobras", "3W", "closed by itself. ") if w in sent["input"]] and sent["o"]["modelTier"] == "complex")
+    check("the marking is a second question", "THE REAL ANSWER" in page.evaluate("window.asked[1].input") and "THE REAL ANSWER" not in sent["input"])
+    check("the answer never goes to the Claude that solves it", not [w for w in ("spurious", "Petrobras", "3W", "closed by itself. ") if w in sent["input"]] and sent["o"]["modelTier"] == "complex")
     page.locator('[data-tab="log"]').click()
     check("the log keeps the steps", page.locator(".big-steps ul li").count() >= 8)
     page.reload()
     page.wait_for_selector('[data-do="unsolve"]')
-    check("it is still solved after a reload", tab(page, "well") == "Solved")
+    check("it is still solved and marked after a reload", tab(page, "well") == "Solved" and page.locator(".verdict").count() == 1)
     do(page, "unsolve").click()
     page.wait_for_timeout(300)
     check("unsolve takes it back", tab(page, "well") == "Not solved yet" and page.locator("#lanes .mk").count() == 0 and page.locator("#page").count() == 0)
@@ -137,7 +142,16 @@ def recorded(b) -> None:
     solved(page)
     page.wait_for_timeout(500)
     shot(page, "7-heating-dark")
-    check("the live run isn't graded as the recorded one", page.locator(".verdict").count() == 0 and "night mode" in page.locator("#truth").inner_text())
+    check("the live run gets its own marks", "2 of 3 causes right" in page.locator(".verdict").inner_text() and "night mode" in page.locator("#truth").inner_text() and "second Claude" in page.locator("#truth").inner_text())
+    page.locator('[data-case="water"]').click()
+    solved(page)
+    words = page.locator("#truth").inner_text()
+    check("a long list of marks reads well", "5 of 11 points right" in page.locator(".verdict").inner_text() and "14 September: not found" in words and "24 to 27 September: wrong" in words)
+    page.locator("[data-truth]").click()
+    page.wait_for_timeout(700)
+    shot(page, "6-water-marks")
+    page.locator('[data-case="heating"]').click()
+    solved(page)
     do(page, "unsolve").click()
     page.locator(".past summary").click()
     shot(page, "8-previous")
@@ -155,6 +169,19 @@ def trouble(b) -> None:
         do(page, "solve").click()
         page.wait_for_selector(".oops", timeout=30000)
         check(f"{mode}: says what went wrong", words in page.locator(".oops").inner_text() and do(page, "solve").is_visible() and tab(page, "well") == "Not solved yet")
+    for mode in ("unmarked", "oddmarks"):
+        page = start(b, mode=mode)
+        go(page, "well")
+        do(page, "solve").click()
+        solved(page)
+        check(f"{mode}: the finding stands without marks", page.locator(".verdict").count() == 0 and do(page, "mark").inner_text() == "Check the answer")
+        do(page, "mark").click()
+        page.wait_for_function("document.querySelector('[data-do=mark]')?.innerText !== 'Checking…'")
+        check(f"{mode}: a failed check says so", "Try again" in do(page, "mark").inner_text())
+        page.evaluate("localStorage.mode = 'fine'")
+        do(page, "mark").click()
+        page.wait_for_selector(".verdict")
+        check(f"{mode}: and then it can be marked", do(page, "mark").count() == 0 and not page.errors)
     page = start(b, mode="nostore")
     go(page, "lathe")
     do(page, "unsolve").click()
